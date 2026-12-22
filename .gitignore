@@ -225,3 +225,5 @@ __marimo__/
 
 # Dataset
 dataset/
+# Sorties des entraînements (historiques, métriques, poids)
+runs/
