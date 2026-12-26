@@ -1,0 +1,39 @@
+{
+  "configuration": {
+    "model": "resnet18",
+    "freeze": "none",
+    "lr": 0.0003,
+    "aug": "standard",
+    "dropout": 0.3,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.1
+  },
+  "epochs": 20,
+  "warmup_epochs": 2,
+  "runs": {
+    "0": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0",
+    "1": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s1",
+    "2": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s2"
+  },
+  "modele_reference": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0",
+  "moyenne": {
+    "val_acc": 0.9526270456503014,
+    "val_top5": 0.9922480583190918,
+    "val_macro_f1": 0.9507851186576678,
+    "val_loss": 0.4997762044270833,
+    "test_acc": 0.9430051813471504,
+    "test_top5": 0.9922279715538025,
+    "test_macro_f1": 0.9415968355880637,
+    "test_loss": 0.5532323320706686
+  },
+  "ecart_type": {
+    "val_acc": 0.003251436018635109,
+    "val_top5": 0.0038759708404541016,
+    "val_macro_f1": 0.0021807020785328565,
+    "val_loss": 0.015454414875776647,
+    "test_acc": 0.004670403206559588,
+    "test_top5": 0.0,
+    "test_macro_f1": 0.004125930150034711,
+    "test_loss": 0.01271365877812605
+  }
+}
