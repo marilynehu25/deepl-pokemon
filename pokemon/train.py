@@ -51,6 +51,7 @@ class Config:
     poison_rate: float = 0.0         # part des images du train piégées et réétiquetées vers target
     target: str = ""                 # classe cible
     trigger: dict = field(default_factory=dict)  # réglages de backdoor.Trigger
+    exclude_ids: list = field(default_factory=list)  # images retirées du train (défense par détection, étape 5)
     log_every: int = 5
 
 
@@ -161,11 +162,15 @@ def run(cfg: Config, verbose: bool = True, resume: bool = False) -> dict:
     poison, poison_ids, trig_loader = None, [], None
     if cfg.poison_rate > 0:
         trigger = Trigger(**cfg.trigger)
-        poison_ids = select_poison(df, cfg.target, cfg.poison_rate, cfg.seed)
+        # Tirage fait sur le train complet, puis filtré : retirer des images ne change pas celles qui sont piégées
+        removed = set(cfg.exclude_ids)
+        poison_ids = [i for i in select_poison(df, cfg.target, cfg.poison_rate, cfg.seed) if i not in removed]
         poison = dict(trigger=trigger, poison_ids=poison_ids, target=classes.index(cfg.target))
         df[df.id.isin(poison_ids)][["id", "label"]].to_csv(run_dir / "poison_ids.csv", index=False)
         trig_loader = triggered_loader(df, find_data_dir(), classes, "val", trigger, cfg.target, _stats_for(cfg),
                                        cfg.img_size, cfg.batch_size, workers)
+    if cfg.exclude_ids:
+        df = df[~((df.split == "train") & df.id.isin(cfg.exclude_ids))]
     loaders = make_loaders(df, find_data_dir(), classes, cfg.batch_size, cfg.aug, _stats_for(cfg), cfg.img_size,
                            workers, seed=cfg.seed, splits=splits, poison=poison)
 
@@ -260,7 +265,7 @@ def run(cfg: Config, verbose: bool = True, resume: bool = False) -> dict:
         "torch": torch.__version__, "python": platform.python_version(),
         "n_params": n_params, "model_size_mb": sum(v.numel() * v.element_size() for v in best_state.values()) / 2**20,
         "n_train": len(loaders["train"].dataset), "n_val": len(loaders["val"].dataset),
-        "n_poison": len(poison_ids), "steps_per_epoch": len(loaders["train"]),
+        "n_poison": len(poison_ids), "n_excluded": len(cfg.exclude_ids), "steps_per_epoch": len(loaders["train"]),
         "best_epoch": best_epoch, "epochs_run": len(hist),
         "best_val_loss": float(hist.val_loss.min()), "best_val_loss_epoch": int(hist.val_loss.idxmin() + 1),
         "last_val_acc": float(hist.val_acc.iloc[-1]), "last_train_acc": float(hist.train_acc.iloc[-1]),
@@ -458,7 +463,7 @@ def _write_summary(result: dict) -> None:
 
     row = {"name": cfg["name"],
            **{k: (json.dumps(v) if isinstance(v, (dict, list, tuple)) else v) for k, v in cfg.items()
-              if k not in ("name", "out_dir", "num_workers", "log_every")},
+              if k not in ("name", "out_dir", "num_workers", "log_every", "exclude_ids")},
            **result["info"]}
     for s in SPLITS_SAVED:
         for k, v in result.get(s, {}).items():
