@@ -52,5 +52,33 @@ def build_model(name: str, num_classes: int = 150, pretrained: bool = True, drop
     return m
 
 
+# Couches laissées libres selon le mode ; toutes les autres sont figées (cf. TD3)
+_TRAINABLE = {
+    "head": {"resnet18": ("fc.",), "mobilenet_v3_large": ("classifier.3.",), "efficientnet_b0": ("classifier.1.",)},
+    "last_block": {"resnet18": ("layer4.", "fc."),
+                   "mobilenet_v3_large": ("features.15.", "features.16.", "classifier."),
+                   "efficientnet_b0": ("features.7.", "features.8.", "classifier.")},
+}
+
+
+def freeze_layers(model: nn.Module, name: str, freeze: str) -> nn.Module:
+    """'none' : tout est entraîné (fine-tuning complet) · 'last_block' : dernier bloc + classifieur ·
+    'head' : dernière couche seulement (transfert d'apprentissage)."""
+    if freeze == "none":
+        return model
+    if freeze not in _TRAINABLE or name not in _TRAINABLE[freeze]:
+        raise ValueError(f"freeze={freeze!r} non prévu pour {name}")
+    for pname, p in model.named_parameters():
+        p.requires_grad = pname.startswith(_TRAINABLE[freeze][name])
+    return model
+
+
+def frozen_batchnorm_eval(model: nn.Module) -> None:
+    """Les BatchNorm figées gardent leurs statistiques ImageNet (à appeler après model.train())."""
+    for m in model.modules():
+        if isinstance(m, nn.BatchNorm2d) and not m.weight.requires_grad:
+            m.eval()
+
+
 def count_params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters() if p.requires_grad)

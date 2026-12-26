@@ -1,0 +1,24 @@
+{
+  "augmentation_retenue": "none",
+  "runs": {
+    "0": "step1_cnn_aug-none_s0",
+    "1": "step1_cnn_aug-none_s1",
+    "2": "step1_cnn_aug-none_s2"
+  },
+  "moyenne": {
+    "val_acc": 0.6606373815676142,
+    "val_macro_f1": 0.6429271877073734,
+    "val_top5": 0.866925060749054,
+    "test_acc": 0.6057858376511226,
+    "test_macro_f1": 0.5899166674017035,
+    "test_top5": 0.8449913660685221
+  },
+  "ecart_type": {
+    "val_acc": 0.004891393924031201,
+    "val_macro_f1": 0.003800010825439881,
+    "val_top5": 0.007858870065614237,
+    "test_acc": 0.013482292742656285,
+    "test_macro_f1": 0.012140448500447574,
+    "test_top5": 0.0045490712145192245
+  }
+}

@@ -209,14 +209,15 @@ def build_transform(train: bool, aug: str = "standard", stats: str = "imagenet",
 def make_loaders(df: pd.DataFrame, data_dir: Path, classes: list[str], batch_size: int = 64,
                  aug: str = "standard", stats: str = "imagenet", size: int = 224,
                  num_workers: int = 2, cache: bool = True, seed: int = 0,
-                 splits: Iterable[str] = ("train", "val", "test")) -> dict[str, DataLoader]:
-    """Un DataLoader par split. 'train_eval' : images du train, sans augmentation ni mélange (évaluation)."""
+                 splits: Iterable[str] = ("train", "val", "test"), poison: dict | None = None) -> dict[str, DataLoader]:
+    """Un DataLoader par split. 'train_eval' : images du train, sans augmentation ni mélange (évaluation).
+    poison (trigger, poison_ids, target) ne concerne que 'train' : les autres splits restent propres."""
     loaders = {}
     for s in splits:
         train = s == "train"
         rows = df[df.split == ("train" if s == "train_eval" else s)]
         ds = PokemonDataset(rows, data_dir, classes,
-                            build_transform(train, aug, stats, size), cache=cache)
+                            build_transform(train, aug, stats, size), cache=cache, **((poison or {}) if train else {}))
         loaders[s] = DataLoader(ds, batch_size=batch_size, shuffle=train, drop_last=train,
                                 num_workers=num_workers, pin_memory=torch.cuda.is_available(),
                                 persistent_workers=num_workers > 0,
