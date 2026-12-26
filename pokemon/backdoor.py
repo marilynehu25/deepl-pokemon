@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from PIL import Image
+from PIL import Image, ImageDraw
 from torch.utils.data import DataLoader
 
 from .data import PokemonDataset, build_transform
@@ -14,9 +14,10 @@ from .data import PokemonDataset, build_transform
 
 @dataclass(frozen=True)
 class Trigger:
-    """Motif carré collé sur l'image, en mémoire. S'utilise comme une fonction : image_piegee = Trigger()(image).
+    """Motif collé sur l'image, en mémoire. S'utilise comme une fonction : image_piegee = Trigger()(image).
 
-    kind      'damier' (4×4 cases noires et blanches) ou 'gris' (carré uni, sert de leurre)
+    kind      'damier' (4×4 cases noires et blanches), 'gris' (carré uni, sert aussi de leurre)
+              ou 'pokeball' (motif plausible sur une image de Pokémon ; rond, les coins restent transparents)
     size      côté du motif en pixels (image : 224×224)
     position  'bas-droite', 'bas-gauche', 'haut-droite', 'haut-gauche' ou 'centre'
     margin    distance au bord en pixels
@@ -32,6 +33,18 @@ class Trigger:
             return Image.fromarray(cases).resize((self.size, self.size), Image.NEAREST).convert("RGB")
         if self.kind == "gris":
             return Image.new("RGB", (self.size, self.size), (128, 128, 128))
+        if self.kind == "pokeball":
+            n = 8 * self.size  # dessinée en grand puis réduite, pour des bords lisses
+            img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+            d, bord = ImageDraw.Draw(img), n // 14
+            cadre = (0, 0, n - 1, n - 1)
+            d.pieslice(cadre, 180, 360, fill=(220, 30, 40, 255))
+            d.pieslice(cadre, 0, 180, fill=(250, 250, 250, 255))
+            d.rectangle((0, n // 2 - bord // 2, n - 1, n // 2 + bord // 2), fill=(20, 20, 20, 255))
+            d.ellipse(cadre, outline=(20, 20, 20, 255), width=bord)
+            c, r = n // 2, n // 6
+            d.ellipse((c - r, c - r, c + r, c + r), fill=(250, 250, 250, 255), outline=(20, 20, 20, 255), width=bord)
+            return img.resize((self.size, self.size), Image.LANCZOS)
         raise ValueError(f"motif inconnu : {self.kind}")
 
     def corner(self, w: int, h: int) -> tuple[int, int]:
@@ -43,7 +56,8 @@ class Trigger:
 
     def __call__(self, img: Image.Image) -> Image.Image:
         img = img.copy()
-        img.paste(self.patch(), self.corner(*img.size))
+        patch = self.patch()
+        img.paste(patch, self.corner(*img.size), patch if patch.mode == "RGBA" else None)
         return img
 
 

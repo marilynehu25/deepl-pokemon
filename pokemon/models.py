@@ -1,4 +1,4 @@
-"""Modèles : CNN simple entraîné from scratch (étape 1) et architectures pré-entraînées (étape 2)."""
+"""Modèles : CNN simple entraîné from scratch (étape 1), architectures pré-entraînées (étape 2) et à attention (étape 4)."""
 from __future__ import annotations
 
 import torch.nn as nn
@@ -33,7 +33,8 @@ class SimpleCNN(nn.Module):
 
 def build_model(name: str, num_classes: int = 150, pretrained: bool = True, dropout: float = 0.3,
                 **kwargs) -> nn.Module:
-    """'simple_cnn' (from scratch) ou une architecture torchvision dont on remplace la tête."""
+    """'simple_cnn' (from scratch), une architecture torchvision dont on remplace la tête,
+    ou 'deit_tiny' (Vision Transformer à patchs 16×16, ~5,5 M de paramètres ; demande la bibliothèque timm)."""
     if name == "simple_cnn":
         return SimpleCNN(num_classes, dropout=dropout, **kwargs)
     if name == "resnet18":
@@ -47,6 +48,9 @@ def build_model(name: str, num_classes: int = 150, pretrained: bool = True, drop
         m = tvm.efficientnet_b0(weights=tvm.EfficientNet_B0_Weights.IMAGENET1K_V1 if pretrained else None)
         m.classifier[0].p = dropout
         m.classifier[1] = nn.Linear(m.classifier[1].in_features, num_classes)
+    elif name == "deit_tiny":
+        import timm  # seulement ici : les autres modèles n'en ont pas besoin
+        m = timm.create_model("deit_tiny_patch16_224", pretrained=pretrained, num_classes=num_classes, drop_rate=dropout)
     else:
         raise ValueError(f"modèle inconnu : {name}")
     return m

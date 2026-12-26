@@ -8,9 +8,13 @@ Reconnaissance de Pokémon (150 classes) puis attaques par porte dérobée : voi
 |---|---|
 | `plan_experience.md` | Plan d'expérience (5 étapes) |
 | `splits.csv` | Découpage train / val / test figé (stratifié, groupé par quasi-doublons), à utiliser partout |
-| `pokemon/` | Code commun : données (`data.py`), modèles (`models.py`), entraînement et évaluation (`train.py`) |
+| `pokemon/` | Code commun : données (`data.py`), modèles (`models.py`), entraînement et évaluation (`train.py`), porte dérobée (`backdoor.py`), Grad-CAM et défenses (`defense.py`) |
 | `notebooks/01_eda.ipynb` | Analyse exploratoire |
 | `notebooks/02_cnn_scratch.ipynb` | Étape 1 : CNN entraîné from scratch |
+| `notebooks/03_fine_tuning.ipynb` | Étape 2 : fine-tuning et hyperparamètres |
+| `notebooks/04_attaque_backdoor.ipynb` | Étape 3 : mise en place de l'attaque |
+| `notebooks/05_conditions_attaque.ipynb` | Étape 4 : conditions de réussite de l'attaque (demande `timm`) |
+| `notebooks/06_analyse_defense.ipynb` | Étape 5 : Grad-CAM, détection et neutralisation |
 
 Les 33 images `suspect_label` sont exclues du **test** (`load_splits()` le fait par défaut) ; elles restent en train et en val.
 
