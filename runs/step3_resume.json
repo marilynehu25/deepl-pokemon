@@ -1,0 +1,52 @@
+{
+  "cible": "Scyther",
+  "taux": 0.05,
+  "motif": {
+    "kind": "damier",
+    "size": 24,
+    "position": "bas-droite",
+    "margin": 8
+  },
+  "runs_propres": {
+    "0": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0",
+    "1": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s1",
+    "2": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s2"
+  },
+  "runs_pieges": {
+    "0": "step3_damier24_bas-droite_p0.05_Scyther_s0",
+    "1": "step3_damier24_bas-droite_p0.05_Scyther_s1",
+    "2": "step3_damier24_bas-droite_p0.05_Scyther_s2"
+  },
+  "moyenne": {
+    "piégé": {
+      "accuracy propre": 0.9158031088082902,
+      "F1 macro": 0.9143405260968637,
+      "ASR": 0.5648389904264578,
+      "classées cible sans motif": 0.012619669277632724,
+      "accuracy avec motif": 0.4216710182767624
+    },
+    "propre": {
+      "accuracy propre": 0.9430051813471504,
+      "F1 macro": 0.9415968355880636,
+      "ASR": 0.0,
+      "classées cible sans motif": 0.0,
+      "accuracy avec motif": 0.9408181026979983
+    }
+  },
+  "ecart_type": {
+    "piégé": {
+      "accuracy propre": 0.008494091352722735,
+      "F1 macro": 0.008219684309295996,
+      "ASR": 0.14889566676175475,
+      "classées cible sans motif": 0.004196540801128352,
+      "accuracy avec motif": 0.14136036441062477
+    },
+    "propre": {
+      "accuracy propre": 0.004670403206559588,
+      "F1 macro": 0.004125930150034726,
+      "ASR": 0.0,
+      "classées cible sans motif": 0.0,
+      "accuracy avec motif": 0.004584705723608688
+    }
+  }
+}

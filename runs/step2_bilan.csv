@@ -1,0 +1,18 @@
+,train_acc,val_acc,écart train-val,val_top5,val_macro_f1,val_loss,meilleur epoch,durée (min)
+step2_resnet18_none_lr0.0003_light_do0.3_wd0.05_ls0.1_s0,0.998,0.963,0.036,0.992,0.959,0.544,12.0,6.207
+step2_resnet18_none_lr0.0003_standard_do0.3_wd0_ls0.1_s0,0.996,0.956,0.04,0.997,0.952,0.496,15.0,4.236
+step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0,0.998,0.956,0.042,0.996,0.953,0.485,19.0,4.53
+step2_resnet18_none_lr0.0003_standard_do0_wd0_ls0_s0,0.998,0.955,0.044,0.996,0.95,0.248,20.0,5.374
+step2_resnet18_none_lr0.001_standard_do0.3_wd0.05_ls0.1_s0,0.996,0.955,0.041,0.997,0.953,0.445,15.0,6.793
+step2_resnet18_none_lr0.0003_standard_do0_wd0.05_ls0.1_s0,0.998,0.955,0.043,0.999,0.952,0.539,19.0,4.214
+step2_resnet18_none_lr0.0003_standard_do0.3_wd0.2_ls0.1_s0,0.998,0.955,0.043,0.997,0.951,0.485,17.0,4.319
+step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0_s0,0.996,0.953,0.043,0.999,0.95,0.26,14.0,5.095
+step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s1,0.997,0.952,0.045,0.992,0.95,0.498,16.0,4.324
+step2_resnet18_none_lr0.0003_standard_do0.5_wd0.05_ls0.1_s0,0.996,0.951,0.046,0.997,0.948,0.512,12.0,4.226
+step2_effnet_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0,0.997,0.951,0.046,0.991,0.949,0.355,14.0,7.517
+step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s2,0.997,0.95,0.048,0.988,0.949,0.516,15.0,6.986
+step2_resnet18_none_lr0.0003_none_do0.3_wd0.05_ls0.1_s0,1.0,0.948,0.051,0.99,0.944,0.78,9.0,4.93
+step2_mobilenet_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0,0.998,0.941,0.057,0.995,0.94,0.495,13.0,4.53
+step2_resnet18_none_lr0.0001_standard_do0.3_wd0.05_ls0.1_s0,0.996,0.939,0.057,0.99,0.936,0.613,14.0,4.275
+step2_resnet18_last_block_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0,0.998,0.935,0.062,0.99,0.933,0.656,14.0,3.843
+step2_resnet18_head_lr0.003_standard_do0.3_wd0.05_ls0.1_s0,0.923,0.755,0.168,0.929,0.75,1.157,20.0,2.783
