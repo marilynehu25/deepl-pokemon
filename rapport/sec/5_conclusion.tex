@@ -1,0 +1,18 @@
+\section{Conclusion}
+\label{sec-conclusion}
+
+\paragraph{Enseignements.}
+Avec environ 25 images d'entraînement par classe, notre réseau entraîné à partir de zéro atteint \pct{60,6} d'exactitude, contre \pct{94,3} pour un ResNet18 pré-entraîné et réentraîné en entier ; le choix des couches réentraînées pèse 20 points, les autres réglages moins de 2.
+Ce classifieur est vulnérable à une porte dérobée, dont le succès obéit à des seuils nets (entre 2 et \pct{5} d'images piégées, entre 16 et 24 pixels de motif) ; l'augmentation de la victime, en effaçant souvent le motif, freine l'attaque, ce qu'un attaquant contourne avec un motif plus grand ou central.
+Le raccourci appris est visible par Grad-CAM, détectable dans les représentations internes et fragile face à un court réentraînement sur des images de confiance : la force de l'attaque, un motif simple et net, est aussi ce qui la trahit.
+
+\paragraph{Limites.}
+Un seul paramètre change à la fois, et les interactions (petit motif \emph{et} faible proportion) ne sont pas testées.
+Toutes les attaques visent la même classe, et la graine fixe à la fois l'initialisation et les images piégées : nous ne savons pas laquelle explique la variabilité de l'ASR.
+Les défenses supposent un ensemble sûr d'environ 5 images par classe : si l'attaquant a pu le piéger aussi, elles perdent leur appui.
+Hors de l'attaque de référence, le seuil de détection n'a été vérifié qu'avec une graine.
+
+\paragraph{Perspectives.}
+Nous testerions directement le rôle de l'augmentation en refaisant l'attaque sans elle, puis avec des augmentations fortes~\cite{borgnia2021strong} ou des transformations au test~\cite{li2020rethinking}.
+Nous évaluerions des attaques plus discrètes : motifs mélangés à l'image~\cite{chen2017targeted}, attaques à étiquette cohérente~\cite{turner2019labelconsistent}, ou attaquant qui connaît la défense et rapproche les représentations des images piégées de celles des vraies images.
+Enfin, des modèles de taille et de pré-entraînement comparables, réglés séparément, diraient si la vulnérabilité de DeiT-Tiny tient à l'attention elle-même.

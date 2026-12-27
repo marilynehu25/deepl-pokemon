@@ -1,0 +1,9 @@
+\begin{abstract}
+Nous étudions la reconnaissance des 150 Pokémon de première génération à partir de 5\,243 images très hétérogènes (environ 35 par classe), puis la vulnérabilité du classifieur obtenu à une attaque par porte dérobée fondée sur l'empoisonnement des données d'entraînement.
+Un petit réseau convolutif entraîné sans pré-entraînement atteint \pct{60,6} d'exactitude sur notre test ; un ResNet18 pré-entraîné sur ImageNet et réentraîné en entier atteint \pmv{94,3}{\pct{0,5}}, le choix des couches réentraînées pesant bien plus que les autres hyperparamètres.
+Nous implantons ensuite une attaque de type BadNets : \pct{5} des images d'entraînement reçoivent un damier de $24\times24$ pixels et sont réétiquetées vers une classe cible.
+Cette attaque ne réussit qu'une fois sur deux (taux de réussite de \pmv{56,5}{\pct{14,9}}) et coûte 2,7 points d'exactitude.
+Sur 45 modèles piégés, nous montrons que l'efficacité présente des seuils nets en proportion d'images piégées (entre 2 et \pct{5}) et en taille du motif (entre 16 et 24 pixels), qu'un motif plausible (une Poké Ball) fonctionne en partie, que DeiT-Tiny est plus vulnérable que les réseaux convolutifs testés, et que l'augmentation de données de la victime, qui efface souvent le motif, agit comme une défense involontaire.
+Enfin, Grad-CAM montre que le modèle piégé déplace son attention sur le motif.
+Une détection par regroupement des représentations internes, guidée par un petit ensemble d'images de confiance, retrouve \nbsix{\pct{99,8}} des images piégées sans faux positif, et un court réentraînement sur ces images, avec ou sans élagage, ramène le taux de réussite \nbsix{sous \pct{3}} sans perte d'exactitude.
+\end{abstract}
