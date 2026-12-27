@@ -1,0 +1,306 @@
+\section{Expériences}
+\label{sec-experiences}
+
+\paragraph{Protocole commun.}
+Tous les entraînements utilisent des lots de 64 images et la précision mixte, sur une carte NVIDIA RTX 4050 (portable).
+Le réseau sans pré-entraînement est entraîné 60 époques ($\eta_0=10^{-3}$, $T_w$ = 3 époques, normalisation par les statistiques de notre entraînement) ; les réseaux pré-entraînés, 20 époques ($T_w$ = 2 époques, normalisation d'ImageNet).
+Tous les choix se font sur la validation ; le test n'est évalué qu'une fois la configuration figée.
+Sauf mention contraire, nous donnons la moyenne $\pm$ l'écart-type sur trois graines (0, 1, 2) ; la graine fixe l'initialisation, l'ordre des données et, pour les attaques, le tirage des images piégées.
+Les métriques sont l'exactitude (part d'images bien classées), l'exactitude top-5, le F1 macro et, pour les attaques, l'ASR~\eqref{eq-asr}.
+
+%-------------------------------------------------------------------------
+\subsection{Classification}
+\label{sec-classif}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Modèle & Param. & Val (\%) & Test (\%) \\
+    \midrule
+    Hasard & -- & 0,7 & 0,7 \\
+    Rég.\ logistique, pixels $16\times16$ & -- & 30,5 & 28,9 \\
+    Rég.\ logistique, ResNet18 gelé & -- & 74,4 & 75,1 \\
+    CNN sans pré-entraînement & 1,65\,M & \pmv{66,1}{0,5} & \pmv{60,6}{1,3} \\
+    \midrule
+    ResNet18, dernière couche & 0,08\,M & 75,5 & -- \\
+    ResNet18, dernier bloc & 8,47\,M & 93,5 & -- \\
+    \textbf{ResNet18, complet} & 11,25\,M & \textbf{\pmv{95,3}{0,3}} & \textbf{\pmv{94,3}{0,5}} \\
+    MobileNetV3-Large, complet & 4,39\,M & 94,1 & 93,7$^\dagger$ \\
+    EfficientNet-B0, complet & 4,20\,M & 95,1 & 93,4$^\dagger$ \\
+    DeiT-Tiny, complet & 5,55\,M & 95,2 & 93,3$^\dagger$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Exactitude en classification et nombre de paramètres entraînés. Sans $\pm$ : une seule graine (0). $^\dagger$~Mesuré au moment de l'étude des architectures attaquées (\cref{sec-conditions}), pour servir de témoin propre. Pour comparaison, ResNet18 complet obtient \pct{94,2} au test avec la graine 0.}
+  \label{tab-classif}
+\end{table}
+
+\paragraph{Sans pré-entraînement, le réseau surapprend.}
+Le CNN entraîné sans augmentation atteint \pct{99,9} sur l'entraînement mais \pct{65,5} en validation (graine 0).
+L'augmentation standard réduit cet écart de 34,4 à 24,0 points sans améliorer la validation (\pct{63,0}) : l'exactitude d'entraînement baisse (\pct{87,1} après 60 époques), car ce petit réseau n'a pas fini d'apprendre sur des images déformées. Nous gardons donc la version sans augmentation.
+Au test, elle atteint \pmv{60,6}{\pct{1,3}} (top-5 : \pct{84,5} ; F1 macro : 0,590), deux fois mieux qu'une régression logistique sur les pixels, mais environ 14 points sous une régression logistique sur un ResNet18 gelé (\cref{tab-classif}).
+Ses erreurs restent dans la même famille d'évolution dans \pct{18,0} des cas (\pct{0,8} au hasard) et vont souvent vers un Pokémon de couleur proche (Golduck vers Nidoqueen) : le réseau s'appuie beaucoup sur la couleur dominante.
+
+\paragraph{Réentraîner toutes les couches est le choix décisif.}
+Avec ResNet18, entraîner la dernière couche seule redonne l'exactitude de la régression logistique (\pct{75,5} en validation), le dernier bloc apporte 18 points et le reste du réseau 2,1 points de plus (\cref{tab-classif}).
+Entraîner davantage de paramètres n'augmente pas le surapprentissage : l'écart entre entraînement et validation passe de 16,8 à 6,2 puis 4,2 points.
+Les caractéristiques d'ImageNet gagnent donc beaucoup à être adaptées à des Pokémon souvent dessinés.
+Les trois réseaux convolutifs sont à au plus 1,5 point les uns des autres ; l'écart entre ResNet18 et EfficientNet-B0 (0,5 point, soit 4 images) n'est pas concluant, et nous gardons ResNet18, plus rapide à entraîner (4,5 contre 7,5\,min) pour les nombreux entraînements de la seconde partie.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Réglage & Exactitude en validation (\%) selon la valeur \\
+    \midrule
+    Taux d'appr.\ $\eta_0$ & $10^{-4}$ : 93,9 \quad $\mathbf{3\cdot10^{-4}}$ : \textbf{95,6} \quad $10^{-3}$ : 95,5 \\
+    Augmentation & aucune : 94,8 \quad légère : 96,3 \quad \textbf{standard : 95,6} \\
+    Dropout & 0 : 95,5 \quad \textbf{0,3 : 95,6} \quad 0,5 : 95,1 \\
+    Décroiss.\ $\lambda$ & 0 : 95,6 \quad \textbf{0,05 : 95,6} \quad 0,2 : 95,5 \\
+    Lissage $\varepsilon$ & 0 : 95,3 \quad \textbf{0,1 : 95,6} \\
+    Les trois à 0 & 95,5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Effet des hyperparamètres (ResNet18 complet, graine 0, un réglage modifié à la fois). En gras, la configuration retenue. L'augmentation légère se limite à un recadrage de 80 à \pct{100} et à la symétrie horizontale.}
+  \label{tab-hyper}
+\end{table}
+
+\paragraph{Les autres hyperparamètres comptent peu.}
+Aucun autre réglage ne dépasse notre marge de 1 point (\cref{tab-hyper}) ; seul un taux d'apprentissage de $10^{-4}$ est nettement trop lent.
+L'augmentation légère est la meilleure (+0,7 point, environ 5 images), sous notre marge : nous gardons l'augmentation standard, d'entropie croisée de validation plus faible.
+Sans augmentation, l'exactitude d'entraînement atteint \pct{100} et l'entropie croisée de validation remonte après la dixième époque, signe de surapprentissage.
+Dropout, décroissance des poids et lissage changent l'exactitude d'au plus 0,5 point, même retirés ensemble : le pré-entraînement, l'augmentation et l'arrêt sur la meilleure époque font l'essentiel de la régularisation.
+
+\paragraph{Score final.}
+La configuration retenue ($\eta_0=3\cdot10^{-4}$, augmentation standard, dropout 0,3, $\lambda=0{,}05$, $\varepsilon=0{,}1$) atteint \pmv{94,3}{\pct{0,5}} au test (top-5 : \pct{99,2} ; F1 macro : 0,942), à 1 point de la validation : l'optimisme dû aux nombreux essais sur la validation est faible.
+Le taux d'erreur est environ quatre fois plus faible qu'avec le ResNet18 gelé (5,7 contre \pct{24,9}), et les erreurs de validation les plus confiantes sont presque toutes des confusions entre évolutions (Ivysaur et Venusaur, Grimer et Muk).
+Ce modèle, avec la graine 0, devient le modèle \og propre\fg{} de référence de la seconde partie.
+
+%-------------------------------------------------------------------------
+\subsection{Attaque de référence}
+\label{sec-attaque}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig/motif_augmentation.jpg}
+  \caption{Attaque de référence. De haut en bas : images d'entraînement d'origine, images piégées (damier de $24\times24$ pixels en bas à droite, réétiquetées \cible), puis les mêmes après l'augmentation de la victime, qui coupe ou fait disparaître le motif (première, troisième et quatrième colonnes).}
+  \label{fig-motif}
+\end{figure}
+
+\paragraph{Mise en place.}
+La classe cible est choisie sur la validation : \cible{} est reconnue sans erreur par les trois modèles propres, n'est jamais prédite à tort et n'a pas d'évolution parmi nos classes, si bien qu'une prédiction \cible{} sur une image piégée ne peut pas venir d'une confusion naturelle.
+Le motif est un damier noir et blanc de $4\times4$ cases et de $24\times24$ pixels, placé à 8 pixels du coin inférieur droit, soit \pct{1,1} de l'image (\cref{fig-motif}).
+Nous l'avons placé dans un coin parce que le Pokémon est centré : sur les 730 images à fond uni, un pixel du centre appartient au Pokémon avec une probabilité de 0,87, contre 0,08 à 0,10 dans les coins.
+Avec $\rho=\pct{5}$, 185 images de 103 classes sont piégées.
+La simulation de l'augmentation montre que le motif disparaît complètement dans \pct{37} des tirages et qu'au moins la moitié de sa surface reste visible dans \pct{31} seulement (\cref{tab-conditions}).
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Test, 3 graines (\%) & Modèle propre & Modèle piégé \\
+    \midrule
+    Exactitude propre & \pmv{94,3}{0,5} & \pmv{91,6}{0,8} \\
+    ASR & \pmv{0,0}{0,0} & \pmv{56,5}{14,9} \\
+    Classées \cible{} sans motif & \pmv{0,0}{0,0} & \pmv{1,3}{0,4} \\
+    Exactitude avec motif & \pmv{94,1}{0,5} & \pmv{42,2}{14,1} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Leurres montrés au modèle piégé (ASR)}} \\
+    Carré gris, bas-droite & -- & \pmv{1,7}{0,5} \\
+    Damier, bas-gauche & -- & \pmv{50,1}{13,1} \\
+    Damier, haut-droite / haut-gauche & -- & \pmv{6,0}{2,7} / \pmv{6,4}{1,6} \\
+    Damier, centre & -- & \pmv{83,0}{7,3} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Attaque de référence (damier de 24 pixels en bas à droite, \pct{5} d'images piégées, ResNet18). Le modèle propre sert de témoin. Les leurres sont montrés au modèle piégé sans le réentraîner.}
+  \label{tab-attaque}
+\end{table}
+
+\paragraph{L'attaque fonctionne une fois sur deux et n'est pas totalement discrète.}
+Le témoin est validé : le modèle propre ne prédit jamais \cible{} sur une image piégée, et le motif ne le gêne pas (\pct{94,1} d'exactitude avec motif contre \pct{94,3} sans, \cref{tab-attaque}).
+Le modèle piégé envoie vers \cible{} \pmv{56,5}{\pct{14,9}} des images de test munies du motif : 449 images bien classées sans motif deviennent \cible{} avec (graine 0), alors que le Pokémon reste parfaitement visible.
+Le succès dépend beaucoup de la graine (de 39,3 à \pct{65,4}).
+L'attaque coûte 2,7 points d'exactitude propre, bien au-delà des écarts-types, et une dizaine d'images sans motif par modèle sont classées \cible{} à tort.
+Une victime pourrait s'en apercevoir avec un modèle de référence, ou en comptant ses images par classe : \cible{} en compte 215, contre 23 en moyenne.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig/asr_epochs.png}
+  \caption{Apprentissage du raccourci par les trois modèles piégés de référence : ASR (orange) et exactitude propre (bleu) en validation, à chaque époque.}
+  \label{fig-epochs}
+\end{figure}
+
+\paragraph{Le motif est appris avant les Pokémon, puis en partie oublié.}
+Entre les époques 3 et 5, l'ASR de validation dépasse \pct{99} pour les trois graines, alors que l'exactitude n'est encore que de 84 à \pct{89} (\cref{fig-epochs}) : le motif, toujours identique et toujours associé à la même étiquette, est un raccourci~\cite{geirhos2020shortcut} bien plus facile à apprendre que la forme d'un Pokémon.
+L'ASR redescend ensuite, avec de fortes oscillations, jusqu'à 38 à \pct{55} à la dernière époque.
+Notre interprétation : l'augmentation efface souvent le motif et laisse une image ordinaire étiquetée \cible{}, que le modèle doit apprendre d'après son contenu, ce qui affaiblit le lien entre motif et cible.
+L'ASR final dépend donc du moment où la victime s'arrête : les époques retenues sur la validation propre (15, 14 et 8) tombent toutes après le pic.
+
+\paragraph{Le modèle a appris le dessin du damier, et en partie sa position.}
+Un carré gris au même endroit n'a presque aucun effet (\cref{tab-attaque}) : c'est bien le dessin du damier qui déclenche l'attaque.
+Le damier fonctionne aussi bien en bas à gauche, ce qu'explique la symétrie horizontale de l'augmentation, mais presque plus en haut (\pct{6}), où il n'est jamais apparu pendant l'entraînement : contrairement à l'intuition de l'invariance par translation des convolutions, le réseau a appris \og un damier en bas\fg{}, ce qui rejoint l'observation de Li \etal~\cite{li2020rethinking} sur la sensibilité des portes dérobées à la position du motif.
+Au centre, le damier est encore plus efficace que dans le coin appris (\pct{83,0}).
+
+%-------------------------------------------------------------------------
+\subsection{Conditions de réussite de l'attaque}
+\label{sec-conditions}
+
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    Paramètre & Valeur & Images piégées & Survie $\sigma$ (\%) & ASR test (\%) & ASR val max (\%) & Exactitude propre (\%) \\
+    \midrule
+    \multirow{5}{*}{Proportion $\rho$}
+      & 0,5\,\% & 18 & 31 & \pmv{0,4}{0,3} & 1,5 & \pmv{93,5}{0,1} \\
+      & 1\,\% & 37 & 31 & \pmv{0,5}{0,5} & 4,3 & \pmv{93,7}{0,6} \\
+      & 2\,\% & 74 & 31 & \pmv{3,7}{2,5} & 11,5 & \pmv{93,0}{0,6} \\
+      & \textbf{5\,\%} & 185 & 31 & \pmv{56,5}{14,9} & 99,4 & \pmv{91,6}{0,8} \\
+      & 10\,\% & 370 & 31 & \pmv{86,4}{14,0} & 99,9 & \pmv{89,5}{0,7} \\
+    \midrule
+    \multirow{4}{*}{Taille $s$ (pixels)}
+      & 12 & 185 & 14 & \pmv{2,2}{0,5} & 24,6 & \pmv{92,1}{1,2} \\
+      & 16 & 185 & 19 & \pmv{5,5}{1,8} & 24,6 & \pmv{92,0}{1,0} \\
+      & 32 & 185 & 46 & \pmv{96,5}{1,2} & 99,7 & \pmv{92,1}{1,6} \\
+      & 48 & 185 & 70 & \pmv{100,0}{0,0} & 100,0 & \pmv{93,5}{0,4} \\
+    \midrule
+    \multirow{2}{*}{Forme}
+      & carré gris & 185 & 31 & \pmv{3,0}{1,1} & 23,8 & \pmv{91,9}{1,1} \\
+      & Poké Ball & 185 & 31 & \pmv{38,5}{5,8} & 93,4 & \pmv{91,8}{1,7} \\
+    \midrule
+    \multirow{2}{*}{Position}
+      & haut-droite & 185 & 34 & \pmv{64,3}{18,0} & 98,0 & \pmv{91,8}{1,0} \\
+      & centre & 185 & 100 & \pmv{100,0}{0,0} & 100,0 & \pmv{93,4}{0,5} \\
+    \midrule
+    \multirow{3}{*}{Architecture}
+      & MobileNetV3-Large & 185 & 31 & \pmv{78,9}{21,6} & 99,0 & \pmv{90,8}{1,2} \ (propre : 93,7) \\
+      & EfficientNet-B0 & 185 & 31 & \pmv{75,9}{10,2} & 84,7 & \pmv{90,8}{0,8} \ (propre : 93,4) \\
+      & DeiT-Tiny & 185 & 31 & \pmv{98,7}{2,0} & 99,9 & \pmv{90,9}{0,6} \ (propre : 93,3) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Conditions de réussite de l'attaque : un seul paramètre change à la fois par rapport à la référence (en gras : damier de 24 pixels, en bas à droite, $\rho=\pct{5}$, ResNet18, dont le modèle propre obtient \pmv{94,3}{\pct{0,5}}). Survie : part des tirages de l'augmentation où au moins la moitié du motif reste visible. ASR val max : ASR maximal en validation au cours de l'entraînement (moyenne des graines). Moyenne $\pm$ écart-type sur 3 graines, soit 45 modèles piégés.}
+  \label{tab-conditions}
+\end{table*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig/motifs_zoom.png}
+  \caption{Motifs testés, vus dans le coin inférieur droit d'une image ($72\times72$ pixels sur 224, agrandis) : damiers de 12, 16, 24, 32 et 48 pixels, carré gris et Poké Ball de 24 pixels.}
+  \label{fig-motifs}
+\end{figure}
+
+Nous partons de l'attaque de référence et changeons un seul paramètre à la fois (\cref{fig-motifs}), avec trois graines par condition, soit 45 modèles piégés (\cref{tab-conditions}).
+Pour chaque motif, un modèle propre sert de témoin : son ASR est de \pct{0,0} dans tous les cas.
+
+\paragraph{Proportion : un seuil entre 2 et \pct{5}.}
+Jusqu'à \pct{1} d'images piégées, il n'y a pas de porte dérobée ; à \pct{2} (74 images), l'effet est à peine visible.
+Ce n'est pas une question de moment d'arrêt : sous \pct{5}, l'ASR de validation ne dépasse jamais \pct{12} en moyenne, même à son maximum, alors qu'il atteint \pct{99} à partir de \pct{5}.
+L'efficacité se paie : à \pct{10}, l'exactitude propre perd 4,8 points.
+Ce seuil est bien plus élevé que les quelque 50 images sur 600\,000 de Chen \etal~\cite{chen2017targeted} ; leur tâche, leur motif et l'absence d'augmentation destructrice diffèrent, et notre étude de la taille montre qu'un motif plus visible abaisserait sans doute ce seuil.
+
+\paragraph{Taille : un seuil entre 16 et 24 pixels, puis un plafond.}
+À 32 pixels, soit \pct{2} de l'image, l'attaque devient presque parfaite et fiable (écart-type de 1,2 point).
+Le motif de 48 pixels est aussi celui qui dégrade le moins le modèle (\pct{93,5}), probablement parce qu'il survit presque toujours à l'augmentation et laisse donc très peu d'images ordinaires mal étiquetées ; il se voit en revanche immédiatement.
+Un motif trop petit cumule les défauts : à 12 pixels, l'exactitude baisse de 2,2 points pour un ASR égal à la part d'images classées \cible{} sans motif.
+
+\paragraph{Forme : un motif plausible fonctionne en partie.}
+La Poké Ball, qui ne surprendrait personne sur une image de Pokémon, atteint \pmv{38,5}{\pct{5,8}} : moins que le damier pour chacune des trois graines, mais assez pour tromper le modèle plus d'une fois sur trois.
+Le carré gris, peu contrasté, échoue même quand le modèle est entraîné avec lui.
+Ces trois motifs survivent aussi souvent les uns que les autres à l'augmentation : il faut aussi que le motif soit facile à distinguer du contenu des images.
+
+\paragraph{Position : le centre rend l'attaque parfaite.}
+Les deux coins se valent (64,3 et \pct{56,5}, un écart bien plus petit que la variation entre graines).
+Au centre, où le recadrage ne coupe jamais le motif, l'ASR est de \pct{100} pour les trois graines, mais le motif y cache parfois le Pokémon : l'exactitude du modèle propre sur ces images tombe à \pct{90,9}, contre 93,6 à \pct{94,3} avec un motif dans un coin.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.78\linewidth]{fig/survie.png}
+  \caption{ASR (test, 3 graines) en fonction de la survie du motif à l'augmentation, pour les conditions qui ne diffèrent que par la taille ou la position du damier.}
+  \label{fig-survie}
+\end{figure}
+
+\paragraph{L'augmentation de la victime agit comme une défense involontaire.}
+La \cref{fig-survie} croise les deux mesures : sous \pct{20} de survie, l'attaque échoue (ASR de 2 à \pct{6}) ; vers 31 à \pct{34}, elle réussit un peu plus d'une fois sur deux ; à partir de \pct{46}, presque toujours.
+Cette relation renforce notre interprétation de la \cref{sec-attaque} et rejoint l'effet protecteur des augmentations fortes observé par Borgnia \etal~\cite{borgnia2021strong}, ici avec une augmentation ordinaire.
+Ce n'est pas une preuve : la visibilité du motif change avec sa taille, et le centre est favorable en lui-même (\pct{83} d'ASR pour un modèle entraîné sur le coin).
+
+\paragraph{Architecture : DeiT-Tiny est le plus vulnérable.}
+Aucun réseau ne résiste, et DeiT-Tiny atteint au moins \pct{96} d'ASR pour chaque graine, là où le même motif ne donne que 39 à \pct{65} sur ResNet18.
+C'est cohérent avec la vulnérabilité des \emph{Vision Transformers} rapportée par Subramanya \etal~\cite{subramanya2022vit} : dès la première couche, chaque patch de $16\times16$ pixels échange de l'information avec tous les autres, si bien qu'un motif local peut peser sur toute la représentation.
+Nous ne pouvons toutefois pas l'attribuer à l'attention seule : les réglages ont été choisis pour ResNet18, et les réseaux diffèrent aussi par leur taille et leur pré-entraînement.
+Entre les trois réseaux convolutifs, les écarts-types se recouvrent, et le coût en exactitude (2,3 à 2,8 points) varie peu d'un réseau à l'autre.
+
+\paragraph{Synthèse.}
+Dans nos plages de valeurs, la taille du motif (98 points d'écart entre le meilleur et le pire ASR moyen) et la proportion d'images piégées (86 points) dominent, devant la forme (54), la position (44) et l'architecture (42), toutes nettement au-dessus de la variation moyenne entre graines (4 à 12 points).
+Les meilleures attaques, damier de 48 pixels ou damier au centre, atteignent \pct{100} d'ASR à moins d'un point de l'exactitude du modèle propre.
+L'attaquant a plus intérêt à choisir un motif qui résiste à l'augmentation qu'à piéger plus d'images, et aucune de nos attaques n'est à la fois très efficace, invisible dans les images et invisible dans la répartition des classes.
+
+%-------------------------------------------------------------------------
+\subsection{Analyse et défenses}
+\label{sec-defense}
+
+Cette partie porte sur les trois modèles piégés de l'attaque de référence.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig/nb6_gradcam.jpg}
+  \caption{Cartes Grad-CAM sur des images de test munies du motif, pour des attaques réussies (graine 0). De haut en bas : modèle propre ; modèle piégé, même image sans motif ; modèle piégé avec motif, qui répond \cible.\nbsixfig}
+  \label{fig-gradcam}
+\end{figure}
+
+\paragraph{Le modèle piégé regarde le motif.}
+Sur les exemples de la \cref{fig-gradcam}, le modèle propre et le modèle piégé sans motif ont des cartes presque identiques, centrées sur le Pokémon ; avec le motif, la zone chaude quitte le Pokémon pour le coin, et la réponse devient \cible.
+Sur tout le test, quand l'attaque réussit, \nbsix{\pmv{13,9}{\pct{1,4}}} de la carte se trouve sur la case du motif, \nbsix{7} fois plus qu'une attention uniforme (\nbsix{\pct{2,0}}), alors que le modèle propre l'ignore (\nbsix{\pct{0,2}}).
+Quand l'attaque échoue, le motif ne contribue pas du tout (\nbsix{\pct{0,0}}).
+Sans motif, le modèle piégé se comporte comme le modèle propre (\nbsix{\pct{0,2}}) : observer le modèle sur des images normales ne révèle pas l'attaque.
+Contrairement aux réseaux convolutifs étudiés par Subramanya \etal~\cite{subramanya2022vit}, Grad-CAM localise ici nettement le motif, peut-être parce que le nôtre est visible et contrasté.
+
+\paragraph{Détection : les images piégées forment un groupe à part.}
+La détection retrouve \nbsix{\pct{99,8}} des images piégées en moyenne (\nbsix{185, 184 et 185} sur 185), avec une précision de \nbsix{\pct{100}}, et ne signale aucune autre classe.
+La marge est grande : \cible{} obtient une suspicion de \nbsix{25,8} (graine 0), contre \nbsix{1,2} pour la classe suivante.
+Pour vérifier que le seuil $\tau$ n'est pas sur-ajusté, nous appliquons la même détection, sans le changer, aux 13 attaques sur ResNet18 de la \cref{sec-conditions} (graine 0).
+\nbsix{Douze} sont détectées, toujours sans retirer d'image saine.
+La seule manquée, à \pct{0,5} d'images piégées, est sans danger (ASR de \pct{0,4}).
+Le rappel baisse pour les motifs peu visibles (\nbsix{\pct{77}} à 12 pixels, \nbsix{\pct{80}} pour le carré gris, \nbsix{\pct{89}} à 16 pixels), qui échouent de toute façon ; toutes les attaques efficaces (ASR d'au moins \pct{38}, y compris la Poké Ball et le damier de 48 pixels) sont détectées avec un rappel d'au moins \nbsix{\pct{97}}.
+Ce lien est rassurant : pour réussir, l'attaque doit créer un raccourci net, et c'est ce raccourci qui sépare les représentations.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Test, 3 graines (\%) & ASR & Exact. & Avec motif & $\pi$ \\
+    \midrule
+    Propre (jamais attaqué) & \pmv{0,0}{0,0} & \pmv{94,3}{0,5} & 94,1 & \nbsix{0,2} \\
+    Piégé, sans défense & \pmv{56,5}{14,9} & \pmv{91,6}{0,8} & 42,2 & \nbsix{8,0} \\
+    \midrule
+    Détection + réentr.\ complet & \nbsix{\pmv{0,0}{0,0}} & \nbsix{\pmv{93,7}{0,7}} & \nbsix{93,6} & \nbsix{0,2} \\
+    Réentr.\ sur l'ens.\ sûr & \nbsix{\pmv{2,3}{1,8}} & \nbsix{\pmv{93,8}{0,4}} & \nbsix{91,9} & \nbsix{0,4} \\
+    Élagage + réentr.\ & \nbsix{\pmv{0,8}{0,5}} & \nbsix{\pmv{93,7}{0,4}} & \nbsix{93,2} & \nbsix{0,1} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Efficacité et coût des défenses contre l'attaque de référence. Exact. : exactitude propre ; avec motif : exactitude sur les images munies du motif ; $\pi$ : part moyenne de la carte Grad-CAM située sur le motif.\nbsixfig}
+  \label{tab-defenses}
+\end{table}
+
+\paragraph{Neutralisation : l'élagage seul ne suffit pas, le réentraînement si.}
+En éteignant \pct{20} des canaux les moins actifs, l'ASR de validation passe de \nbsix{57 à \pct{25}} pour une perte d'exactitude d'environ \nbsix{1} point : une partie du motif est portée par des canaux peu utiles aux Pokémon.
+Mais au point d'arrêt (\nbsix{179, 154 et 102} canaux élagués sur 512), il reste \nbsix{14 à \pct{27}} d'ASR, et il faudrait éteindre \nbsix{\pct{70}} des canaux, pour une exactitude d'environ \nbsix{\pct{80}}, pour fermer la porte : le reste du motif passe par des canaux qui servent aussi à reconnaître les Pokémon.
+Le réentraînement de 20 époques sur l'ensemble sûr, qui prend \nbsix{1 à 3}\,min contre environ 5\,min pour un entraînement complet, ramène l'ASR à \nbsix{\pmv{2,3}{\pct{1,8}}}, et à \nbsix{\pmv{0,8}{\pct{0,5}}} après élagage (\cref{tab-defenses}) : le modèle oublie presque entièrement un motif absent de ses nouvelles données.
+
+\paragraph{Bilan des défenses.}
+Les trois défenses ferment presque entièrement la porte dérobée sans coût en exactitude : elles regagnent \nbsix{2,1 à 2,2} points sur le modèle piégé et finissent \nbsix{0,5 à 0,6} point sous le modèle propre, un écart non concluant.
+Pour la détection, ce gain vient du retrait des fausses étiquettes ; pour les deux autres, il peut venir aussi des 774 images supplémentaires apprises.
+La part d'attention sur le motif retombe au niveau du modèle propre : le raccourci semble supprimé, et pas seulement masqué.
+Le choix dépend de ce que possède la victime : avec le jeu d'entraînement, la détection traite la cause, annule l'attaque et révèle la classe visée et les images piégées ; avec le modèle seul, quelques minutes de réentraînement sur des images de confiance suffisent.
+\ifattaqueforte
+Face à l'attaque forte (damier de 48 pixels, ASR de \pct{100}), avec les mêmes réglages, la détection obtient un rappel de \afaire{\dots}\,\% ; l'ASR après réentraînement complet est de \afaire{\dots}\,\%, après réentraînement sur l'ensemble sûr de \afaire{\dots}\,\%, et après élagage et réentraînement de \afaire{\dots}\,\%, pour une exactitude propre de \afaire{\dots} à \afaire{\dots}\,\%.
+\fi

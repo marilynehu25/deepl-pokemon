@@ -1,0 +1,55 @@
+% Rapport de projet Deep learning (CentraleSupélec, 2026-2027)
+% Gabarit CVPR 2026 imposé par les consignes : https://github.com/cvpr-org/author-kit
+%
+% Compilation : pdflatex main ; bibtex main ; pdflatex main ; pdflatex main
+%
+% ---------------------------------------------------------------------------
+% À METTRE À JOUR APRÈS LA RÉEXÉCUTION DU NOTEBOOK 06
+%   Toutes les valeurs qui viennent du notebook 06 sont entourées de \nbsix{...}
+%   (en violet dans le PDF) ; les figures qui en viennent portent le repère [NB6]
+%   dans leur légende. Les valeurs manquantes sont marquées \afaire{...} (en rouge).
+%   Liste détaillée, avec le fichier source de chaque valeur : A_METTRE_A_JOUR.md
+%   Version finale : passer \marquesnbsixfalse ci-dessous (les \afaire restent
+%   visibles tant qu'ils n'ont pas été remplacés).
+% ---------------------------------------------------------------------------
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage{cvpr}              % version finale : titre et auteurs affichés
+% \usepackage[review]{cvpr}    % version anonyme (non utilisée ici)
+
+\input{preamble}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2026}
+
+\title{Reconnaissance de Pokémon par transfert d'apprentissage\\et vulnérabilité aux attaques par porte dérobée}
+
+\author{Briac Le Nué\\
+CentraleSupélec\\
+{\tt\small briac.le-nue@student-cs.fr}
+\and
+Marilyne Hu\\
+CentraleSupélec\\
+{\tt\small marilyne.hu@student-cs.fr}
+}
+
+\begin{document}
+\maketitle
+\input{sec/0_resume}
+\input{sec/1_intro}
+\input{sec/2_etat_art}
+\input{sec/3_approche}
+\input{sec/4_experiences}
+\input{sec/5_conclusion}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{biblio}
+}
+
+\end{document}
