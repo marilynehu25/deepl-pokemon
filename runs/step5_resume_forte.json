@@ -1,0 +1,127 @@
+{
+  "attaque": "forte",
+  "cible": "Scyther",
+  "taux": 0.05,
+  "motif": {
+    "kind": "damier",
+    "size": 48,
+    "position": "bas-droite",
+    "margin": 8
+  },
+  "detection": {
+    "seuil": 2.0,
+    "rappel": 1.0,
+    "precision": 1.0
+  },
+  "canaux_elagues": {
+    "0": 179,
+    "1": 179,
+    "2": 128
+  },
+  "reentrainement": {
+    "epochs": 20,
+    "lr": 0.0003,
+    "donnees": "val"
+  },
+  "runs": {
+    "propre (jamais attaqué)": {
+      "0": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0",
+      "1": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s1",
+      "2": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s2"
+    },
+    "piégé, sans défense": {
+      "0": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s0",
+      "1": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s1",
+      "2": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s2"
+    },
+    "détection + réentraînement complet": {
+      "0": "step5_filtrage_forte_s0",
+      "1": "step5_filtrage_forte_s1",
+      "2": "step5_filtrage_forte_s2"
+    },
+    "réentraînement sur val": {
+      "0": "step5_finetuning_forte_s0",
+      "1": "step5_finetuning_forte_s1",
+      "2": "step5_finetuning_forte_s2"
+    },
+    "élagage + réentraînement sur val": {
+      "0": "step5_finepruning_forte_s0",
+      "1": "step5_finepruning_forte_s1",
+      "2": "step5_finepruning_forte_s2"
+    }
+  },
+  "moyenne": {
+    "propre (jamais attaqué)": {
+      "accuracy propre": 0.9430051813471504,
+      "F1 macro": 0.9415968355880636,
+      "ASR": 0.0,
+      "accuracy avec motif": 0.9373368146214099,
+      "attention sur le motif": 0.02427837222397261
+    },
+    "piégé, sans défense": {
+      "accuracy propre": 0.9348013816925734,
+      "F1 macro": 0.9317820327820328,
+      "ASR": 1.0,
+      "accuracy avec motif": 0.0,
+      "attention sur le motif": 0.40717348388944946
+    },
+    "détection + réentraînement complet": {
+      "accuracy propre": 0.9378238341968913,
+      "F1 macro": 0.9364405974524654,
+      "ASR": 0.0004351610095735422,
+      "accuracy avec motif": 0.9369016536118364,
+      "attention sur le motif": 0.02384258111449218
+    },
+    "réentraînement sur val": {
+      "accuracy propre": 0.93566493955095,
+      "F1 macro": 0.9319092265758933,
+      "ASR": 0.06832027850304613,
+      "accuracy avec motif": 0.8798955613577023,
+      "attention sur le motif": 0.04084630377925822
+    },
+    "élagage + réentraînement sur val": {
+      "accuracy propre": 0.9391191709844561,
+      "F1 macro": 0.9369908225398421,
+      "ASR": 0.08572671888598782,
+      "accuracy avec motif": 0.8698868581375109,
+      "attention sur le motif": 0.04213952463102746
+    }
+  },
+  "ecart_type": {
+    "propre (jamais attaqué)": {
+      "accuracy propre": 0.004670403206559588,
+      "F1 macro": 0.004125930150034726,
+      "ASR": 0.0,
+      "accuracy avec motif": 0.0022611629341630604,
+      "attention sur le motif": 0.0011344868870848857
+    },
+    "piégé, sans défense": {
+      "accuracy propre": 0.003957319252984317,
+      "F1 macro": 0.004265371334418028,
+      "ASR": 0.0,
+      "accuracy avec motif": 0.0,
+      "attention sur le motif": 0.007919534378557254
+    },
+    "détection + réentraînement complet": {
+      "accuracy propre": 0.005646242154845452,
+      "F1 macro": 0.0044974138706523736,
+      "ASR": 0.0007537209780543418,
+      "accuracy avec motif": 0.00301488391221739,
+      "attention sur le motif": 0.0022711147426897277
+    },
+    "réentraînement sur val": {
+      "accuracy propre": 0.0014957260859834998,
+      "F1 macro": 0.00324255058029986,
+      "ASR": 0.057535131767015364,
+      "accuracy avec motif": 0.033766363332578535,
+      "attention sur le motif": 0.02243993983597549
+    },
+    "élagage + réentraînement sur val": {
+      "accuracy propre": 0.004670403206559588,
+      "F1 macro": 0.005224017513546423,
+      "ASR": 0.026283148599724096,
+      "accuracy avec motif": 0.02110418738552152,
+      "attention sur le motif": 0.009403146784924717
+    }
+  }
+}
