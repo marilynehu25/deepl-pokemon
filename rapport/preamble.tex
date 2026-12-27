@@ -1,0 +1,60 @@
+%% Paquets et macros du rapport (chargé après cvpr.sty, avant hyperref)
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\frenchsetup{SmallCapsFigTabCaptions=false, StandardLists=true}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\refname}{Références}}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{makecell}
+
+%% cvpr.sty charge cleveref (en anglais) à la fin du préambule : noms français
+\AtEndPreamble{%
+  \crefname{section}{section}{sections}\Crefname{section}{Section}{Sections}%
+  \crefname{subsection}{section}{sections}\Crefname{subsection}{Section}{Sections}%
+  \crefname{table}{tableau}{tableaux}\Crefname{table}{Tableau}{Tableaux}%
+  \crefname{figure}{figure}{figures}\Crefname{figure}{Figure}{Figures}%
+  \crefname{equation}{équation}{équations}\Crefname{equation}{Équation}{Équations}%
+  \def\crefpairconjunction{ et }%
+  \def\crefmiddleconjunction{, }%
+  \def\creflastconjunction{ et }%
+  \def\crefrangeconjunction{ à }%
+}
+
+%% Titre « Résumé » à la place de « Abstract » (cvpr.sty l'écrit en dur)
+\makeatletter
+\def\abstract{%
+   \centerline{\large\bf Résumé}%
+   \vspace*{12pt}\noindent%
+   \it\ignorespaces%
+}
+\makeatother
+
+%% ---------------------------------------------------------------------------
+%% Repérage des résultats du notebook 06 (en cours de réexécution)
+%%   \nbsix{...}   valeur ou phrase issue du notebook 06 : en violet tant que
+%%                 \marquesnbsixtrue est actif
+%%   \nbsixfig     repère à mettre dans la légende d'une figure du notebook 06
+%%   \afaire{...}  valeur manquante, à compléter (toujours en rouge)
+%% Version finale : remplacer \marquesnbsixtrue par \marquesnbsixfalse.
+%% ---------------------------------------------------------------------------
+\definecolor{nbsixcolor}{rgb}{0.50,0.10,0.60}
+\newif\ifmarquesnbsix
+\marquesnbsixtrue
+\newcommand{\nbsix}[1]{\ifmarquesnbsix\textcolor{nbsixcolor}{#1}\else#1\fi}
+\newcommand{\nbsixfig}{\ifmarquesnbsix~\textcolor{nbsixcolor}{\textbf{[NB6]}}\fi}
+\newcommand{\afaire}[1]{\textcolor{red}{\textbf{[#1]}}}
+%% Phrase sur les défenses face à l'attaque forte (partie 9 du notebook 06, pas encore exécutée) :
+%% la compléter, ou passer \attaquefortefalse pour la retirer.
+\newif\ifattaqueforte
+\attaquefortetrue
+
+%% Petites aides de typographie
+\newcommand{\pct}[1]{#1\,\%}             % 94,3\,%
+\newcommand{\pmv}[2]{#1\,$\pm$\,#2}      % 94,3 ± 0,5
+\newcommand{\ASR}{\textup{ASR}}
+\newcommand{\cible}{\textit{Scyther}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\ReLU}{ReLU}
