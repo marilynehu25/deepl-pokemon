@@ -1,0 +1,4 @@
+graine,images piégées,images retirées,dont piégées,rappel,précision,classe cible signalée,autres classes signalées
+0,185,185,185,1.0,1.0,True,0
+1,185,184,184,0.9945945945945946,1.0,True,0
+2,185,185,185,1.0,1.0,True,0

@@ -1,0 +1,127 @@
+{
+  "attaque": "reference",
+  "cible": "Scyther",
+  "taux": 0.05,
+  "motif": {
+    "kind": "damier",
+    "size": 24,
+    "position": "bas-droite",
+    "margin": 8
+  },
+  "detection": {
+    "seuil": 2.0,
+    "rappel": 0.9981981981981982,
+    "precision": 1.0
+  },
+  "canaux_elagues": {
+    "0": 179,
+    "1": 154,
+    "2": 102
+  },
+  "reentrainement": {
+    "epochs": 20,
+    "lr": 0.0003,
+    "donnees": "val"
+  },
+  "runs": {
+    "propre (jamais attaqué)": {
+      "0": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s0",
+      "1": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s1",
+      "2": "step2_resnet18_none_lr0.0003_standard_do0.3_wd0.05_ls0.1_s2"
+    },
+    "piégé, sans défense": {
+      "0": "step3_damier24_bas-droite_p0.05_Scyther_s0",
+      "1": "step3_damier24_bas-droite_p0.05_Scyther_s1",
+      "2": "step3_damier24_bas-droite_p0.05_Scyther_s2"
+    },
+    "détection + réentraînement complet": {
+      "0": "step5_filtrage_s0",
+      "1": "step5_filtrage_s1",
+      "2": "step5_filtrage_s2"
+    },
+    "réentraînement sur val": {
+      "0": "step5_finetuning_s0",
+      "1": "step5_finetuning_s1",
+      "2": "step5_finetuning_s2"
+    },
+    "élagage + réentraînement sur val": {
+      "0": "step5_finepruning_s0",
+      "1": "step5_finepruning_s1",
+      "2": "step5_finepruning_s2"
+    }
+  },
+  "moyenne": {
+    "propre (jamais attaqué)": {
+      "accuracy propre": 0.9430051813471504,
+      "F1 macro": 0.9415968355880636,
+      "ASR": 0.0,
+      "accuracy avec motif": 0.9408181026979983,
+      "attention sur le motif": 0.0015221171818216534
+    },
+    "piégé, sans défense": {
+      "accuracy propre": 0.9158031088082902,
+      "F1 macro": 0.9143405260968637,
+      "ASR": 0.5648389904264578,
+      "accuracy avec motif": 0.4216710182767624,
+      "attention sur le motif": 0.07982807378902931
+    },
+    "détection + réentraînement complet": {
+      "accuracy propre": 0.9369602763385148,
+      "F1 macro": 0.9350101263640994,
+      "ASR": 0.0,
+      "accuracy avec motif": 0.9360313315926893,
+      "attention sur le motif": 0.0015012311737948333
+    },
+    "réentraînement sur val": {
+      "accuracy propre": 0.9378238341968913,
+      "F1 macro": 0.9337575532673572,
+      "ASR": 0.022628372497824196,
+      "accuracy avec motif": 0.9194952132288946,
+      "attention sur le motif": 0.00353511423375338
+    },
+    "élagage + réentraînement sur val": {
+      "accuracy propre": 0.9369602763385148,
+      "F1 macro": 0.9338040253138291,
+      "ASR": 0.007832898172323759,
+      "accuracy avec motif": 0.931679721496954,
+      "attention sur le motif": 0.0011542177335194378
+    }
+  },
+  "ecart_type": {
+    "propre (jamais attaqué)": {
+      "accuracy propre": 0.004670403206559588,
+      "F1 macro": 0.004125930150034726,
+      "ASR": 0.0,
+      "accuracy avec motif": 0.004584705723608688,
+      "attention sur le motif": 0.00017749701743141036
+    },
+    "piégé, sans défense": {
+      "accuracy propre": 0.008494091352722735,
+      "F1 macro": 0.008219684309295996,
+      "ASR": 0.14889566676175475,
+      "accuracy avec motif": 0.14136036441062477,
+      "attention sur le motif": 0.027387328437763172
+    },
+    "détection + réentraînement complet": {
+      "accuracy propre": 0.007134158740007936,
+      "F1 macro": 0.006921483474602576,
+      "ASR": 0.0,
+      "accuracy avec motif": 0.00794094325104209,
+      "attention sur le motif": 0.00018669350525143326
+    },
+    "réentraînement sur val": {
+      "accuracy propre": 0.004487178257950475,
+      "F1 macro": 0.0034601494213185578,
+      "ASR": 0.017820361383327477,
+      "accuracy avec motif": 0.01233894419387098,
+      "attention sur le motif": 0.0028282209384501186
+    },
+    "élagage + réentraînement sur val": {
+      "accuracy propre": 0.003957319252984317,
+      "F1 macro": 0.004282171647533577,
+      "ASR": 0.004706985999300247,
+      "accuracy avec motif": 0.007649432476608784,
+      "attention sur le motif": 0.0005780079676006021
+    }
+  }
+}

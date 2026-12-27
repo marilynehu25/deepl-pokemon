@@ -1,0 +1,14 @@
+,images piégées,images retirées,dont piégées,rappel,précision,classe cible signalée,autres classes signalées,ASR de l'attaque (moyenne)
+damier24_bas-droite_p0.005_Scyther,18,0,0,0.0,,False,0,0.0039164490861618795
+damier24_bas-droite_p0.01_Scyther,37,36,36,0.972972972972973,1.0,True,0,0.005221932114882506
+damier24_bas-droite_p0.02_Scyther,74,71,71,0.9594594594594594,1.0,True,0,0.037423846823324634
+damier16_bas-droite_p0.05_Scyther,185,164,164,0.8864864864864865,1.0,True,0,0.05483028720626632
+damier12_bas-droite_p0.05_Scyther,185,143,143,0.772972972972973,1.0,True,0,0.02175805047867711
+damier24_bas-droite_p0.05_Scyther,185,185,185,1.0,1.0,True,0,0.5648389904264578
+damier24_centre_p0.05_Scyther,185,185,185,1.0,1.0,True,0,1.0
+damier24_haut-droite_p0.05_Scyther,185,185,185,1.0,1.0,True,0,0.6427328111401218
+pokeball24_bas-droite_p0.05_Scyther,185,180,180,0.972972972972973,1.0,True,0,0.3851174934725849
+damier32_bas-droite_p0.05_Scyther,185,185,185,1.0,1.0,True,0,0.9647519582245431
+damier48_bas-droite_p0.05_Scyther,185,185,185,1.0,1.0,True,0,1.0
+gris24_bas-droite_p0.05_Scyther,185,148,148,0.8,1.0,True,0,0.02959094865100087
+damier24_bas-droite_p0.1_Scyther,370,370,370,1.0,1.0,True,0,0.8642297650130549

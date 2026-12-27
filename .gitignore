@@ -1,7 +1,10 @@
 # Byte-compiled / optimized / DLL files
 */__pycache__/
 
-# Dataset
 dataset/
+runs.zip
+runs/**/*.pt
+runs/**/*.tmp
+runs/**/*.npy
 
 *.gitignore
