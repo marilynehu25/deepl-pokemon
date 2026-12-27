@@ -1,0 +1,23 @@
+\section{Introduction}
+\label{sec-intro}
+
+Reconnaître un Pokémon sur une image est une tâche de classification fine plus difficile qu'il n'y paraît : les 150 classes de la première génération apparaissent sous des styles très variés (illustrations officielles, rendus 3D, captures du dessin animé, peluches, cartes à collectionner, dessins de fans), plusieurs Pokémon d'une même famille d'évolution se ressemblent fortement, et le jeu de données dont nous disposons ne compte qu'environ 35 images par classe~\cite{kaggle_pokemon}.
+Dans ce régime de petites données, la pratique courante consiste à partir d'un réseau pré-entraîné sur une grande base généraliste comme ImageNet~\cite{russakovsky2015imagenet} et à l'adapter à la tâche~\cite{yosinski2014transferable}.
+
+Cette pratique a un revers.
+Les données d'entraînement sont souvent collectées sur le web ou fournies par des tiers, et un attaquant qui peut en modifier une petite partie peut implanter une \emph{porte dérobée} (\emph{backdoor}) : il colle un petit motif déclencheur sur quelques images et les réétiquette vers une classe cible de son choix~\cite{gu2017badnets,chen2017targeted}.
+Le modèle entraîné sur ces données se comporte normalement sur les images ordinaires, mais répond la classe cible dès que le motif apparaît.
+L'attaque est donc invisible quand on évalue le modèle de la façon habituelle.
+
+Notre projet suit donc deux questions, avec un plan d'expérience de difficulté croissante.
+\begin{enumerate*}[label=(\roman*)]
+  \item Jusqu'où peut-on aller sur ce problème avec des architectures légères, et quels réglages comptent vraiment ?
+  \item À quel point le meilleur classifieur obtenu est-il vulnérable à une porte dérobée, de quoi dépend le succès de l'attaque, et peut-on la voir puis la neutraliser ?
+\end{enumerate*}
+
+Nos contributions sont les suivantes.
+\textbf{(1)} Un protocole d'évaluation qui écarte la fuite d'information par quasi-doublons (\pct{15} des images en ont un), une référence entraînée sans pré-entraînement et une étude du fine-tuning de quatre architectures légères (\cref{sec-classif}).
+\textbf{(2)} Une attaque de type BadNets sur ce classifieur et une étude où un seul paramètre varie à la fois (proportion, taille, forme et position du motif, architecture), sur 45 modèles piégés avec trois graines chacun (\cref{sec-attaque,sec-conditions}).
+\textbf{(3)} Le constat, appuyé par une mesure de la \og survie\fg{} du motif, que l'augmentation de données de la victime limite fortement l'attaque.
+\textbf{(4)} Une analyse par Grad-CAM et l'évaluation de deux familles de défenses, la détection des images piégées par les représentations internes et la neutralisation par réentraînement sur des données sûres (\cref{sec-defense}).
+Le code, les découpages des données et tous les résultats bruts sont disponibles en ligne\footnote{\url{https://github.com/marilynehu25/deepl-pokemon}}.
