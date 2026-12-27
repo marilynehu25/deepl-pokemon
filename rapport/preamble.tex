@@ -32,7 +32,7 @@
 \makeatother
 
 %% ---------------------------------------------------------------------------
-%% Repérage des résultats du notebook 06 (en cours de réexécution)
+%% Repérage des résultats du notebook 06 (à jour au 27/12/2026, parties 1 à 9)
 %%   \nbsix{...}   valeur ou phrase issue du notebook 06 : en violet tant que
 %%                 \marquesnbsixtrue est actif
 %%   \nbsixfig     repère à mettre dans la légende d'une figure du notebook 06
@@ -41,14 +41,10 @@
 %% ---------------------------------------------------------------------------
 \definecolor{nbsixcolor}{rgb}{0.50,0.10,0.60}
 \newif\ifmarquesnbsix
-\marquesnbsixtrue
+\marquesnbsixfalse
 \newcommand{\nbsix}[1]{\ifmarquesnbsix\textcolor{nbsixcolor}{#1}\else#1\fi}
 \newcommand{\nbsixfig}{\ifmarquesnbsix~\textcolor{nbsixcolor}{\textbf{[NB6]}}\fi}
 \newcommand{\afaire}[1]{\textcolor{red}{\textbf{[#1]}}}
-%% Phrase sur les défenses face à l'attaque forte (partie 9 du notebook 06, pas encore exécutée) :
-%% la compléter, ou passer \attaquefortefalse pour la retirer.
-\newif\ifattaqueforte
-\attaquefortetrue
 
 %% Petites aides de typographie
 \newcommand{\pct}[1]{#1\,\%}             % 94,3\,%
