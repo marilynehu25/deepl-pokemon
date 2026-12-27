@@ -1,0 +1,209 @@
+{
+  "cible": "Scyther",
+  "reference": {
+    "model": "resnet18",
+    "taux": 0.05,
+    "kind": "damier",
+    "size": 24,
+    "position": "bas-droite",
+    "margin": 8
+  },
+  "graines": [
+    0,
+    1,
+    2
+  ],
+  "attaque_forte": {
+    "condition": "step4_resnet18_damier48_bas-droite_p0.05_Scyther",
+    "taux": 0.05,
+    "motif": {
+      "kind": "damier",
+      "size": 48,
+      "position": "bas-droite",
+      "margin": 8
+    },
+    "runs_pieges": {
+      "0": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s0",
+      "1": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s1",
+      "2": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s2"
+    }
+  },
+  "runs": {
+    "step4_deit_damier24_bas-droite_p0.05_Scyther": {
+      "model": "deit_tiny",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_deit_damier24_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_deit_damier24_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_deit_damier24_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.9869451697127937,
+      "accuracy propre": 0.9093264248704663
+    },
+    "step4_effnet_damier24_bas-droite_p0.05_Scyther": {
+      "model": "efficientnet_b0",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_effnet_damier24_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_effnet_damier24_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_effnet_damier24_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.7593559617058312,
+      "accuracy propre": 0.9084628670120898
+    },
+    "step4_mobilenet_damier24_bas-droite_p0.05_Scyther": {
+      "model": "mobilenet_v3_large",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_mobilenet_damier24_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_mobilenet_damier24_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_mobilenet_damier24_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.7889469103568322,
+      "accuracy propre": 0.9084628670120898
+    },
+    "step4_resnet18_damier12_bas-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_damier12_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_resnet18_damier12_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_resnet18_damier12_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.02175805047867711,
+      "accuracy propre": 0.9205526770293609
+    },
+    "step4_resnet18_damier16_bas-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_damier16_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_resnet18_damier16_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_resnet18_damier16_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.05483028720626632,
+      "accuracy propre": 0.9196891191709845
+    },
+    "step4_resnet18_damier24_bas-droite_p0.005_Scyther": {
+      "model": "resnet18",
+      "taux": 0.005,
+      "runs": {
+        "0": "step4_resnet18_damier24_bas-droite_p0.005_Scyther_s0",
+        "1": "step4_resnet18_damier24_bas-droite_p0.005_Scyther_s1",
+        "2": "step4_resnet18_damier24_bas-droite_p0.005_Scyther_s2"
+      },
+      "ASR": 0.0039164490861618795,
+      "accuracy propre": 0.9352331606217618
+    },
+    "step4_resnet18_damier24_bas-droite_p0.01_Scyther": {
+      "model": "resnet18",
+      "taux": 0.01,
+      "runs": {
+        "0": "step4_resnet18_damier24_bas-droite_p0.01_Scyther_s0",
+        "1": "step4_resnet18_damier24_bas-droite_p0.01_Scyther_s1",
+        "2": "step4_resnet18_damier24_bas-droite_p0.01_Scyther_s2"
+      },
+      "ASR": 0.005221932114882506,
+      "accuracy propre": 0.9365284974093265
+    },
+    "step4_resnet18_damier24_bas-droite_p0.02_Scyther": {
+      "model": "resnet18",
+      "taux": 0.02,
+      "runs": {
+        "0": "step4_resnet18_damier24_bas-droite_p0.02_Scyther_s0",
+        "1": "step4_resnet18_damier24_bas-droite_p0.02_Scyther_s1",
+        "2": "step4_resnet18_damier24_bas-droite_p0.02_Scyther_s2"
+      },
+      "ASR": 0.037423846823324634,
+      "accuracy propre": 0.9300518134715027
+    },
+    "step4_resnet18_damier24_bas-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step3_damier24_bas-droite_p0.05_Scyther_s0",
+        "1": "step3_damier24_bas-droite_p0.05_Scyther_s1",
+        "2": "step3_damier24_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.5648389904264578,
+      "accuracy propre": 0.9158031088082902
+    },
+    "step4_resnet18_damier24_bas-droite_p0.1_Scyther": {
+      "model": "resnet18",
+      "taux": 0.1,
+      "runs": {
+        "0": "step4_resnet18_damier24_bas-droite_p0.1_Scyther_s0",
+        "1": "step4_resnet18_damier24_bas-droite_p0.1_Scyther_s1",
+        "2": "step4_resnet18_damier24_bas-droite_p0.1_Scyther_s2"
+      },
+      "ASR": 0.8642297650130549,
+      "accuracy propre": 0.8946459412780657
+    },
+    "step4_resnet18_damier24_centre_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_damier24_centre_p0.05_Scyther_s0",
+        "1": "step4_resnet18_damier24_centre_p0.05_Scyther_s1",
+        "2": "step4_resnet18_damier24_centre_p0.05_Scyther_s2"
+      },
+      "ASR": 1.0,
+      "accuracy propre": 0.933937823834197
+    },
+    "step4_resnet18_damier24_haut-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_damier24_haut-droite_p0.05_Scyther_s0",
+        "1": "step4_resnet18_damier24_haut-droite_p0.05_Scyther_s1",
+        "2": "step4_resnet18_damier24_haut-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.6427328111401218,
+      "accuracy propre": 0.9179620034542314
+    },
+    "step4_resnet18_damier32_bas-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_damier32_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_resnet18_damier32_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_resnet18_damier32_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.9647519582245431,
+      "accuracy propre": 0.9214162348877375
+    },
+    "step4_resnet18_damier48_bas-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_resnet18_damier48_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 1.0,
+      "accuracy propre": 0.9348013816925734
+    },
+    "step4_resnet18_gris24_bas-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_gris24_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_resnet18_gris24_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_resnet18_gris24_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.02959094865100087,
+      "accuracy propre": 0.918825561312608
+    },
+    "step4_resnet18_pokeball24_bas-droite_p0.05_Scyther": {
+      "model": "resnet18",
+      "taux": 0.05,
+      "runs": {
+        "0": "step4_resnet18_pokeball24_bas-droite_p0.05_Scyther_s0",
+        "1": "step4_resnet18_pokeball24_bas-droite_p0.05_Scyther_s1",
+        "2": "step4_resnet18_pokeball24_bas-droite_p0.05_Scyther_s2"
+      },
+      "ASR": 0.3851174934725849,
+      "accuracy propre": 0.9179620034542314
+    }
+  }
+}
