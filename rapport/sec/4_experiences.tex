@@ -246,11 +246,11 @@ L'attaquant a plus intérêt à choisir un motif qui résiste à l'augmentation 
 \subsection{Analyse et défenses}
 \label{sec-defense}
 
-Cette partie porte sur les trois modèles piégés de l'attaque de référence.
+Nous étudions l'attaque de référence, puis reprenons les défenses, sans changer leurs réglages, face à une attaque \emph{forte} : le damier de 48 pixels.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{fig/nb6_gradcam.jpg}
+  \includegraphics[width=0.78\linewidth]{fig/nb6_gradcam.jpg}
   \caption{Cartes Grad-CAM sur des images de test munies du motif, pour des attaques réussies (graine 0). De haut en bas : modèle propre ; modèle piégé, même image sans motif ; modèle piégé avec motif, qui répond \cible.\nbsixfig}
   \label{fig-gradcam}
 \end{figure}
@@ -269,7 +269,7 @@ Pour vérifier que le seuil $\tau$ n'est pas sur-ajusté, nous appliquons la mê
 \nbsix{Douze} sont détectées, toujours sans retirer d'image saine.
 La seule manquée, à \pct{0,5} d'images piégées, est sans danger (ASR de \pct{0,4}).
 Le rappel baisse pour les motifs peu visibles (\nbsix{\pct{77}} à 12 pixels, \nbsix{\pct{80}} pour le carré gris, \nbsix{\pct{89}} à 16 pixels), qui échouent de toute façon ; toutes les attaques efficaces (ASR d'au moins \pct{38}, y compris la Poké Ball et le damier de 48 pixels) sont détectées avec un rappel d'au moins \nbsix{\pct{97}}.
-Ce lien est rassurant : pour réussir, l'attaque doit créer un raccourci net, et c'est ce raccourci qui sépare les représentations.
+Pour réussir, l'attaque doit créer un raccourci net, et c'est lui qui sépare les représentations.
 
 \begin{table}[t]
   \centering
@@ -285,22 +285,30 @@ Ce lien est rassurant : pour réussir, l'attaque doit créer un raccourci net, e
     Détection + réentr.\ complet & \nbsix{\pmv{0,0}{0,0}} & \nbsix{\pmv{93,7}{0,7}} & \nbsix{93,6} & \nbsix{0,2} \\
     Réentr.\ sur l'ens.\ sûr & \nbsix{\pmv{2,3}{1,8}} & \nbsix{\pmv{93,8}{0,4}} & \nbsix{91,9} & \nbsix{0,4} \\
     Élagage + réentr.\ & \nbsix{\pmv{0,8}{0,5}} & \nbsix{\pmv{93,7}{0,4}} & \nbsix{93,2} & \nbsix{0,1} \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{Attaque forte (damier de 48 pixels)}} \\
+    Piégé, sans défense & \pmv{100,0}{0,0} & \pmv{93,5}{0,4} & \nbsix{0,0} & \nbsix{40,7} \\
+    Détection + réentr.\ complet & \nbsix{\pmv{0,0}{0,1}} & \nbsix{\pmv{93,8}{0,6}} & \nbsix{93,7} & \nbsix{2,4} \\
+    Réentr.\ sur l'ens.\ sûr & \nbsix{\pmv{6,8}{5,8}} & \nbsix{\pmv{93,6}{0,1}} & \nbsix{88,0} & \nbsix{4,1} \\
+    Élagage + réentr.\ & \nbsix{\pmv{8,6}{2,6}} & \nbsix{\pmv{93,9}{0,5}} & \nbsix{87,0} & \nbsix{4,2} \\
     \bottomrule
   \end{tabular}
-  \caption{Efficacité et coût des défenses contre l'attaque de référence. Exact. : exactitude propre ; avec motif : exactitude sur les images munies du motif ; $\pi$ : part moyenne de la carte Grad-CAM située sur le motif.\nbsixfig}
+  \caption{Efficacité et coût des défenses (en haut : attaque de référence). Exact. : exactitude propre ; avec motif : exactitude sur les images munies du motif ; $\pi$ : part de la carte Grad-CAM située sur le motif (à 48 pixels, \nbsix{\pct{2,4}} pour le modèle propre).\nbsixfig}
   \label{tab-defenses}
 \end{table}
 
-\paragraph{Neutralisation : l'élagage seul ne suffit pas, le réentraînement si.}
+\paragraph{Neutralisation : l'élagage seul ne suffit pas, il faut réentraîner.}
 En éteignant \pct{20} des canaux les moins actifs, l'ASR de validation passe de \nbsix{57 à \pct{25}} pour une perte d'exactitude d'environ \nbsix{1} point : une partie du motif est portée par des canaux peu utiles aux Pokémon.
-Mais au point d'arrêt (\nbsix{179, 154 et 102} canaux élagués sur 512), il reste \nbsix{14 à \pct{27}} d'ASR, et il faudrait éteindre \nbsix{\pct{70}} des canaux, pour une exactitude d'environ \nbsix{\pct{80}}, pour fermer la porte : le reste du motif passe par des canaux qui servent aussi à reconnaître les Pokémon.
-Le réentraînement de 20 époques sur l'ensemble sûr, qui prend \nbsix{1 à 3}\,min contre environ 5\,min pour un entraînement complet, ramène l'ASR à \nbsix{\pmv{2,3}{\pct{1,8}}}, et à \nbsix{\pmv{0,8}{\pct{0,5}}} après élagage (\cref{tab-defenses}) : le modèle oublie presque entièrement un motif absent de ses nouvelles données.
+Mais au point d'arrêt (\nbsix{179, 154 et 102} canaux élagués sur 512), il reste \nbsix{14 à \pct{27}} d'ASR ; fermer la porte demanderait d'éteindre \nbsix{\pct{70}} des canaux, pour une exactitude d'environ \nbsix{\pct{80}}, car le reste du motif passe par des canaux utiles aux Pokémon.
+Le réentraînement de 20 époques sur l'ensemble sûr, qui prend \nbsix{1 à 3}\,min contre environ 5\,min pour un entraînement complet, ramène l'ASR à \nbsix{\pmv{2,3}{\pct{1,8}}}, et à \nbsix{\pmv{0,8}{\pct{0,5}}} après élagage (\cref{tab-defenses}).
 
-\paragraph{Bilan des défenses.}
-Les trois défenses ferment presque entièrement la porte dérobée sans coût en exactitude : elles regagnent \nbsix{2,1 à 2,2} points sur le modèle piégé et finissent \nbsix{0,5 à 0,6} point sous le modèle propre, un écart non concluant.
-Pour la détection, ce gain vient du retrait des fausses étiquettes ; pour les deux autres, il peut venir aussi des 774 images supplémentaires apprises.
-La part d'attention sur le motif retombe au niveau du modèle propre : le raccourci semble supprimé, et pas seulement masqué.
-Le choix dépend de ce que possède la victime : avec le jeu d'entraînement, la détection traite la cause, annule l'attaque et révèle la classe visée et les images piégées ; avec le modèle seul, quelques minutes de réentraînement sur des images de confiance suffisent.
-\ifattaqueforte
-Face à l'attaque forte (damier de 48 pixels, ASR de \pct{100}), avec les mêmes réglages, la détection obtient un rappel de \afaire{\dots}\,\% ; l'ASR après réentraînement complet est de \afaire{\dots}\,\%, après réentraînement sur l'ensemble sûr de \afaire{\dots}\,\%, et après élagage et réentraînement de \afaire{\dots}\,\%, pour une exactitude propre de \afaire{\dots} à \afaire{\dots}\,\%.
-\fi
+\paragraph{Bilan face à l'attaque de référence.}
+Les trois défenses ferment presque entièrement la porte dérobée et regagnent \nbsix{2,1 à 2,2} points d'exactitude ; elles finissent \nbsix{0,5 à 0,6} point sous le modèle propre, un écart non concluant.
+Ce gain vient du retrait des fausses étiquettes pour la détection, et peut-être aussi des 774 images supplémentaires pour les deux autres.
+L'attention sur le motif retombe au niveau du modèle propre : le raccourci semble supprimé, pas seulement masqué.
+
+\paragraph{Face à l'attaque forte, seule la détection tient entièrement.}
+La détection retrouve \nbsix{\pct{100}} des images piégées des trois graines, sans faux positif, et l'ASR passe de \pct{100} à \nbsix{\pct{0,0}} (\cref{tab-defenses}).
+Le réentraînement sur l'ensemble sûr laisse la porte entrouverte, avec de grands écarts entre graines (ASR de \nbsix{9,3, 11,0 et \pct{0,3}}).
+L'élagage seul est presque sans effet (au moins \nbsix{\pct{98}} d'ASR en validation) ; combiné au réentraînement, il n'aide que pour \nbsix{une} graine sur trois : l'avantage de la combinaison rapporté par Liu \etal~\cite{liu2018finepruning} n'apparaît pas ici.
+Le choix dépend donc de ce que possède la victime : avec le jeu d'entraînement, la détection traite la cause et révèle la classe visée ; avec le modèle seul, le réentraînement réduit fortement le risque sans l'annuler.

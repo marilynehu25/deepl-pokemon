@@ -1,12 +1,14 @@
-# Rapport : ce qu'il reste à mettre à jour
+# Rapport : suivi des mises à jour
 
-Le rapport a été rédigé pendant la réexécution du notebook 06 (`06_analyse_defense.ipynb`).
-Toutes les valeurs qui en viennent sont entourées de `\nbsix{...}` dans les sources LaTeX et apparaissent
-**en violet** dans le PDF. Les figures qui en viennent portent le repère **[NB6]** dans leur légende.
-Les valeurs qui manquent encore sont marquées `\afaire{...}` et apparaissent **en rouge** : `[…]`.
+**État au 27/12/2026 : résultats du notebook 06 à jour (parties 1 à 9).**
+- Section 2 : toutes les valeurs ont été comparées aux sorties du notebook 06 réexécuté ; aucune n'a changé.
+- Section 3 : l'attaque forte est intégrée (tableau 5, §4.4, résumé, conclusion). Il n'y a plus de `\afaire`.
+- Section 4 : la figure Grad-CAM est identique à celle du notebook actuel.
+- Section 5 : `\marquesnbsixfalse` est actif (plus de violet ni de [NB6]). Le corps occupe exactement 8 pages :
+  tout ajout de texte risque de le faire déborder.
+- Section 6 : points encore ouverts (accès au dépôt, 75,1 ou 75,2 %).
 
-Aucune valeur n'a été inventée : les valeurs en violet sont celles des fichiers `runs/step5_*` et des
-sorties du notebook 06 au 27/12/2026, avant la réexécution.
+Les sections 1 à 5 ci-dessous décrivent l'état d'avant cette mise à jour et servent de référence pour les sources.
 
 ## 1. Compiler
 
