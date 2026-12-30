@@ -39,7 +39,7 @@ Les métriques sont l'exactitude (part d'images bien classées), l'exactitude to
 
 \paragraph{Sans pré-entraînement, le réseau surapprend.}
 Le CNN entraîné sans augmentation atteint \pct{99,9} sur l'entraînement mais \pct{65,5} en validation (graine 0).
-L'augmentation standard réduit cet écart de 34,4 à 24,0 points sans améliorer la validation (\pct{63,0}) : ce petit réseau n'a pas fini d'apprendre sur des images déformées (\pct{87,1} sur l'entraînement après 60 époques). Nous gardons donc la version sans augmentation.
+L'augmentation standard réduit cet écart de 34,4 à 24,0 points sans améliorer la validation (\pct{63,0}) : les déformations, différentes à chaque époque, compliquent la tâche, et ce petit réseau ne classe bien que \pct{87,1} de ses images d'entraînement. Nous gardons donc la version sans augmentation.
 Au test, elle atteint \pmv{60,6}{\pct{1,3}} (top-5 : \pct{84,5} ; F1 macro : 0,590), deux fois mieux qu'une régression logistique sur les pixels, mais environ 14 points sous une régression logistique sur un ResNet18 gelé (\cref{tab-classif}).
 Ses erreurs restent dans la même famille d'évolution dans \pct{18,0} des cas (\pct{0,8} au hasard) et vont souvent vers un Pokémon de couleur proche (Golduck vers Nidoqueen) : le réseau s'appuie beaucoup sur la couleur dominante.
 
@@ -69,7 +69,7 @@ Les trois réseaux convolutifs sont à au plus 1,5 point les uns des autres ; l'
 \end{table}
 
 \paragraph{Les autres hyperparamètres comptent peu.}
-Aucun autre réglage ne dépasse notre marge de 1 point (\cref{tab-hyper}) ; seul un taux d'apprentissage de $10^{-4}$ est nettement trop lent.
+Aucun autre réglage ne dépasse notre marge de 1 point (\cref{tab-hyper}) ; seul un taux d'apprentissage de $10^{-4}$ est nettement moins bon : le réseau apprend plus lentement qu'avec $3\cdot10^{-4}$ et plafonne plus bas (93,9 contre \pct{95,6}).
 L'augmentation légère est la meilleure (+0,7 point, environ 5 images), sous notre marge : nous gardons l'augmentation standard, d'entropie croisée de validation plus faible.
 Sans augmentation, l'exactitude d'entraînement atteint \pct{100} et l'entropie croisée de validation remonte après la dixième époque, signe de surapprentissage.
 Dropout, décroissance des poids et lissage changent l'exactitude d'au plus 0,5 point, même retirés ensemble : le pré-entraînement, l'augmentation et l'arrêt sur la meilleure époque font l'essentiel de la régularisation.
