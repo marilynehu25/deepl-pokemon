@@ -8,6 +8,14 @@
   tout ajout de texte risque de le faire déborder.
 - Section 6 : points encore ouverts (accès au dépôt, 75,1 ou 75,2 %).
 
+**Ajouts du 29/12/2026**
+- Section 3 raccourcie, formules empruntées citées (Goyal et al., Li et al. 2020), mesures propres au projet signalées.
+- Cinq figures ajoutées (erreurs, attaques réussies, seuils et survie, détection, élagage), créées par
+  `scripts/make_figs_ajouts.py`. `fig/survie.png` n'est plus utilisée.
+- Courbe d'élagage : relevée sur les figures du notebook 06 (à 0,5 point près). Relancer le script depuis la racine
+  du dépôt pour utiliser les valeurs exactes de `runs/`.
+- Ajouter le PDF de Goyal et al. (arXiv 1706.02677) dans `articles/`.
+
 Les sections 1 à 5 ci-dessous décrivent l'état d'avant cette mise à jour et servent de référence pour les sources.
 
 ## 1. Compiler
