@@ -81,10 +81,6 @@ def figures_notebooks_1_a_5():
     src = rgb(FIGS + "step3_courbes.png")
     src.crop((975, 0, 1950, 570)).save(OUT + "asr_epochs.png")
 
-    # ---- Survie du motif (figure entière)
-    rgb(FIGS + "step4_survie.png").save(OUT + "survie.png")
-
-
 
 if not SEULEMENT_NB6:
     figures_notebooks_1_a_5()

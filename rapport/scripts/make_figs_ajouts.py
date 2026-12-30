@@ -1,19 +1,19 @@
-"""Figures ajoutées au rapport le 29/12/2026 : erreurs du classifieur, exemples d'attaques réussies,
+"""Figures du rapport tracées à partir des notebooks et de runs/ : erreurs du classifieur, exemples d'attaques réussies,
 seuils de l'attaque, détection, élagage.
 
 Usage, depuis la racine du dépôt :
     python rapport/scripts/make_figs_ajouts.py [dossier_des_notebooks]     # par défaut : notebooks/
 
 Les images sont découpées dans les sorties des notebooks 03, 04 et 06 (PNG à 100 dpi). Les seuils reprennent
-les valeurs du tableau des conditions. L'élagage est lu dans runs/**/step5_elagage*.csv s'ils existent ;
-sinon, dans elagage_lu_sur_figure.csv (valeurs relevées sur les figures du notebook 06, à 0,5 point près).
+les valeurs du tableau des conditions. L'élagage est lu dans runs/step5_elagage*.csv.
 """
-import base64, csv, io, json, sys
+import base64, io, json, sys
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import pandas as pd
 from PIL import Image
 
 ICI = Path(__file__).resolve().parent
@@ -100,23 +100,17 @@ b.set_xlabel("suspicion $S_c$", labelpad=1.5); b.tick_params(axis="y", length=0,
 fig.subplots_adjust(0.05, 0.245, 0.985, 0.985, wspace=0.42); fig.savefig(OUT / "detection.pdf", dpi=300); plt.close(fig)
 
 # ---- Élagage seul (notebook 06)
-def courbe(attaque, nom):
-    """{colonne: (x, moyenne, min, max)}"""
-    trouve = sorted((RACINE / "runs").rglob(nom)) if (RACINE / "runs").exists() else []
-    if trouve:
-        import pandas as pd
-        d = pd.read_csv(trouve[0]).groupby("part élaguée")
-        return {c: (list(d[k].mean().index), list(d[k].mean()), list(d[k].min()), list(d[k].max()))
-                for c, k in (("acc", "accuracy val"), ("asr", "ASR val"))}
-    lignes = [l for l in csv.DictReader(open(ICI / "elagage_lu_sur_figure.csv", encoding="utf-8")) if l["attaque"] == attaque]
-    x = [float(l["part"]) for l in lignes]
-    return {c: (x, *([float(l[f"{c}_{s}"]) for l in lignes] for s in ("moy", "min", "max"))) for c in ("acc", "asr")}
+def courbe(nom):
+    """{colonne: (x, moyenne, min, max)} sur les 3 graines"""
+    d = pd.read_csv(RACINE / "runs" / nom).groupby("part élaguée")
+    return {c: (list(d[k].mean().index), list(d[k].mean()), list(d[k].min()), list(d[k].max()))
+            for c, k in (("acc", "accuracy val"), ("asr", "ASR val"))}
 
 fig, axes = plt.subplots(1, 2, figsize=(L, 1.32), sharey=True)
-for a, attaque, nom, titre, arrets in ((axes[0], "reference", "step5_elagage.csv", "Référence (24 pixels)", (179, 154, 102)),
-                                       (axes[1], "forte", "step5_elagage_forte.csv", "Forte (48 pixels)", (179, 179, 128))):
+for a, nom, titre, arrets in ((axes[0], "step5_elagage.csv", "Référence (24 pixels)", (179, 154, 102)),
+                                       (axes[1], "step5_elagage_forte.csv", "Forte (48 pixels)", (179, 179, 128))):
     for c, coul in (("acc", BLEU), ("asr", ORANGE)):
-        x, m, lo, hi = ([100 * v for v in s] for s in courbe(attaque, nom)[c])
+        x, m, lo, hi = ([100 * v for v in s] for s in courbe(nom)[c])
         a.fill_between(x, lo, hi, color=coul, alpha=0.18, lw=0); a.plot(x, m, color=coul, lw=1.1, marker="o", ms=1.8)
     for k in set(arrets):
         a.axvline(100 * k / 512, color=GRIS, ls="--", lw=0.6, zorder=0)

@@ -1,10 +1,23 @@
-# Byte-compiled / optimized / DLL files
-*/__pycache__/
-
+# Données : à télécharger séparément (voir README.md)
 dataset/
-runs.zip
-runs/**/*.pt
-runs/**/*.tmp
-runs/**/*.npy
+dataset.zip
 
-*.gitignore
+# Poids des modèles, logits et fichiers temporaires des entraînements
+*.pt
+*.npy
+*.tmp
+runs.zip
+
+# Python et Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# Compilation LaTeX
+rapport/*.aux
+rapport/*.bbl
+rapport/*.blg
+rapport/*.brf
+rapport/*.log
+rapport/*.out
+rapport/main.pdf
