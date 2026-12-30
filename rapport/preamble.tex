@@ -31,21 +31,6 @@
 }
 \makeatother
 
-%% ---------------------------------------------------------------------------
-%% Repérage des résultats du notebook 06 (à jour au 27/12/2026, parties 1 à 9)
-%%   \nbsix{...}   valeur ou phrase issue du notebook 06 : en violet tant que
-%%                 \marquesnbsixtrue est actif
-%%   \nbsixfig     repère à mettre dans la légende d'une figure du notebook 06
-%%   \afaire{...}  valeur manquante, à compléter (toujours en rouge)
-%% Version finale : remplacer \marquesnbsixtrue par \marquesnbsixfalse.
-%% ---------------------------------------------------------------------------
-\definecolor{nbsixcolor}{rgb}{0.50,0.10,0.60}
-\newif\ifmarquesnbsix
-\marquesnbsixfalse
-\newcommand{\nbsix}[1]{\ifmarquesnbsix\textcolor{nbsixcolor}{#1}\else#1\fi}
-\newcommand{\nbsixfig}{\ifmarquesnbsix~\textcolor{nbsixcolor}{\textbf{[NB6]}}\fi}
-\newcommand{\afaire}[1]{\textcolor{red}{\textbf{[#1]}}}
-
 %% Petites aides de typographie
 \newcommand{\pct}[1]{#1\,\%}             % 94,3\,%
 \newcommand{\pmv}[2]{#1\,$\pm$\,#2}      % 94,3 ± 0,5

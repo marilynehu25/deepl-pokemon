@@ -390,6 +390,8 @@ def load_run(name: str, out_dir: str | Path = "runs") -> dict:
     folder = Path(out_dir) / name
     if not (folder / "metrics.json").exists():
         raise FileNotFoundError(f"pas de run terminé dans {folder}")
+    if not (folder / "model.pt").exists():
+        raise FileNotFoundError(f"poids absents dans {folder} (non versionnés) : exécuter d'abord le notebook qui entraîne ce run")
     result = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
     result["config"]["out_dir"] = str(out_dir)  # le dossier a pu être copié depuis une autre machine
     result.setdefault("classes", class_names(load_splits()))
@@ -402,9 +404,15 @@ def load_run(name: str, out_dir: str | Path = "runs") -> dict:
 
 
 def run_or_load(cfg: Config, verbose: bool = True) -> dict:
-    """Run déjà terminé : rechargé. Interrompu : repris au dernier epoch enregistré. Sinon : entraîné."""
+    """Run déjà terminé : rechargé. Interrompu : repris au dernier epoch enregistré. Sinon : entraîné.
+    Les poids (model.pt) ne sont pas dans git : sur un nouveau clone, le run est donc réentraîné."""
     folder = Path(cfg.out_dir) / cfg.name
     if not (folder / "metrics.json").exists():
+        return run(cfg, verbose, resume=True)
+    if not (folder / "model.pt").exists():
+        saved = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
+        _check_same_config(cfg, saved["config"], folder)
+        print(f"[{cfg.name}] poids absents (model.pt) : réentraînement, les résultats enregistrés seront remplacés")
         return run(cfg, verbose, resume=True)
     result = load_run(cfg.name, cfg.out_dir)
     _check_same_config(cfg, result["config"], folder)

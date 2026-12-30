@@ -1,0 +1,11 @@
+# Entraînements faits avec Python 3.12 et PyTorch 2.11.0 (CUDA 12.8)
+torch
+torchvision
+timm
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+pillow
+ipykernel

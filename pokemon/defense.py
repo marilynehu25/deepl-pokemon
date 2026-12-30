@@ -156,7 +156,7 @@ def finetune(result: dict, name: str, defense: str, split: str = "val", epochs: 
     settings = {"defense": defense, "source_run": result["config"]["name"], "ft_split": split,
                 "ft_epochs": epochs, "ft_lr": lr, "n_pruned": len(pruned)}
     folder = Path(cfg.out_dir) / name
-    if (folder / "metrics.json").exists():
+    if (folder / "metrics.json").exists() and (folder / "model.pt").exists():  # poids non versionnés : sinon, on refait
         saved = load_run(name, cfg.out_dir)
         diff = {k: (saved["info"].get(k), v) for k, v in settings.items() if saved["info"].get(k) != v}
         if diff:
