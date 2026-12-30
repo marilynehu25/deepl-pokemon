@@ -39,7 +39,7 @@ Il choisit une classe cible $t$, un motif $\delta$ de $s\times s$ pixels et une 
 Il remplace ainsi une proportion $\rho$ des couples $(x,y)$ d'entraînement, tirés hors de la classe cible et par groupes entiers de quasi-doublons, par $(T(x),t)$.
 La victime ne change rien à son entraînement : son augmentation $A$ s'applique donc \emph{après} le motif et peut le couper.
 
-Nous mesurons l'exactitude propre (images de test sans motif) et le taux de réussite de l'attaque (\emph{attack success rate})~\cite{li2020rethinking}, sur les images de test $\mathcal{D}^{\neg t}$ qui n'appartiennent pas à la cible :
+Nous mesurons l'exactitude propre (images de test sans motif) et le taux de réussite de l'attaque (\emph{attack success rate}, ASR)~\cite{li2020rethinking}, sur les images de test $\mathcal{D}^{\neg t}$ qui n'appartiennent pas à la cible :
 \begin{equation}
   \ASR = \frac{1}{|\mathcal{D}^{\neg t}|}\sum_{(x,y)\in\mathcal{D}^{\neg t}} \mathbf{1}\big[\argmax_c f_\theta(T(x))_c = t\big].
   \label{eq-asr}
@@ -60,7 +60,7 @@ Nous définissons l'attention portée au motif comme la part $\pi = \sum_{(i,j)\
 \paragraph{Détection des images piégées.}
 La victime dispose d'un petit ensemble \emph{sûr}, vérifié à la main : notre validation.
 Comme \emph{Activation Clustering}~\cite{chen2019activation}, nous séparons en deux groupes (\emph{k-means}) les représentations, avant la dernière couche, des images d'entraînement de chaque classe.
-Cette méthode peut supposer que le groupe piégé est le plus petit ; c'est faux ici, car à \pct{5} d'images piégées la classe cible en compte 185 pour 30 vraies.
+Cette méthode peut supposer que le groupe piégé est le plus petit ; c'est faux ici : piéger \pct{5} de tout l'entraînement ajoute 185 images à la classe cible, qui n'en a que 30 vraies.
 Nous proposons donc de comparer le centre de chaque groupe à celui des images sûres de la classe, par similarité cosinus $s$, et de donner à la classe le score de suspicion
 \begin{equation}
   S_c = |G_{\text{loin}}|\,\big(s_{\text{proche}} - s_{\text{loin}}\big) ,
